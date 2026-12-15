@@ -17,7 +17,9 @@
 
 ---
 
-<!-- Demo: replace with a 30–60 s GIF or video. Teach a task, say its name, watch it run with Wi-Fi off. -->
+<p align="center">
+  <img src="docs/openly-demo.gif" width="560" alt="Openly's island: you say “watch me”, it records four clicks as steps, you say “done”, then “do send report to Alex” runs the skill with each step checked off." />
+</p>
 
 ## Why Openly
 

@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Openly</title>
-<meta name="claude:search" content="Landing page for Openly, a free, open-source desktop agent for Mac that learns a task by watching you once and replays it when you say its name, with a Private mode that keeps everything on your computer. Warm off-white page with teal and indigo accents, a mock desktop showing a skill replaying, feature sections, FAQ and download links. Similar to a startup product homepage.">
+<meta name="claude:search" content="Landing page for Openly, a free, open-source desktop agent for Mac that learns a task by watching you once and replays it when you say its name, with a Private mode that keeps everything on your computer. Bright white page with teal and indigo accents, a mock desktop showing a skill replaying, an animated demo, feature sections, FAQ and download links. Similar to a startup product homepage.">
 <meta name="description" content="Show your Mac a task once, then just say its name. Openly runs on local models and its Private mode blocks every connection that would leave your computer. Free and open source.">
-<meta name="theme-color" content="#f8f7f3">
+<meta name="theme-color" content="#ffffff">
 <meta property="og:title" content="Openly: show it once, then just say its name">
 <meta property="og:description" content="A desktop agent that learns by watching you and keeps everything on your Mac.">
 <meta property="og:image" content="icon.png">
@@ -16,11 +16,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;
---bg:light-dark(#f8f7f3,#0e1114);--paper:light-dark(#ffffff,#161b20);--ink:light-dark(#15171c,#eef1f4);--soft:light-dark(#5b606b,#a3abb6);
---line:light-dark(#e6e3dc,#262d35);--teal:light-dark(#0b8a9c,#35c9da);--indigo:light-dark(#4338ca,#8f89ff);--mint:light-dark(#e3f6f1,#0f2a27);--wash:light-dark(#eef1fb,#171a2e);
---ok:light-dark(#0d7a52,#6fe0b0);--shadow:0 1px 0 light-dark(#0000000a,#0000), 0 24px 60px -28px light-dark(#1b2a4a40,#000c)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;
+--bg:#ffffff;--paper:#ffffff;--ink:#101828;--soft:#4b5565;
+--line:#e7eaf0;--teal:#0891a8;--indigo:#4f46e5;--mint:#e6f8f2;--wash:#f3f6ff;
+--ok:#0d8a5c;--shadow:0 1px 0 #0000000a, 0 24px 60px -28px #1b2a4a3d}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:80px}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
@@ -53,7 +52,10 @@ nav .links a{text-decoration:none}nav .links a:hover{color:var(--ink)}
 nav .btn{min-height:40px;padding:0 16px;font-size:15px}
 @media(max-width:760px){nav .links{display:none}nav .btn{margin-left:auto}}
 /* hero */
-.hero{padding-top:clamp(32px,5vw,72px)}
+.hero{padding-top:clamp(32px,5vw,72px);background:
+radial-gradient(60% 70% at 85% 20%,#d9fbef 0%,transparent 60%),
+radial-gradient(50% 60% at 10% 10%,#e7e9ff 0%,transparent 60%),
+radial-gradient(40% 50% at 60% 100%,#dff3ff 0%,transparent 70%),#fff}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(32px,5vw,64px);align-items:center}
 .pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 8px;border-radius:999px;background:var(--paper);border:1px solid var(--line);font-size:14px;color:var(--soft);margin-bottom:24px}
 .pill b{background:var(--mint);color:var(--ok);font-weight:600;border-radius:999px;padding:2px 10px}
@@ -64,14 +66,16 @@ nav .btn{min-height:40px;padding:0 16px;font-size:15px}
 /* desktop mockup */
 .desk{position:relative;border-radius:22px;padding:18px;background:linear-gradient(150deg,#2ee6a8 0%,#12a4b8 48%,#4338ca 100%);box-shadow:var(--shadow);overflow:hidden}
 .desk:before{content:"";position:absolute;inset:auto -10% -40% 30%;height:80%;background:radial-gradient(closest-side,#ffffff38,transparent);pointer-events:none}
-.bar{position:relative;z-index:2;margin:0 auto 16px;max-width:430px;display:flex;align-items:center;gap:12px;padding:10px 12px 10px 10px;border-radius:999px;background:#151a22f2;color:#eef1f4;box-shadow:0 10px 30px -10px #000a}
-.bar img{width:30px;height:30px;border-radius:9px}
+.bar{position:relative;z-index:2;margin:0 auto 16px;max-width:430px;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 9px;border-radius:999px;background:#09090b;color:#f5f6f8;box-shadow:0 0 0 1px #ffffff14,0 10px 24px -8px #000b}
+.orb{position:relative;flex:none;width:32px;height:32px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#b8fff0 0%,#2ee6a8 22%,#12a4b8 55%,#4338ca 100%);box-shadow:0 0 14px #35c9da66}
+.orb:after{content:"";position:absolute;inset:8px;border-radius:50%;border:2.5px solid #fff;border-right-color:transparent;transform:rotate(-35deg)}
+@media (prefers-reduced-motion:no-preference){.orb:after{animation:spin .9s linear infinite}@keyframes spin{to{transform:rotate(325deg)}}}
 .bar .say{flex:1;font-size:15px}
 .bar .say i{font-style:normal;color:#8fdce6}
 .bar .meta{display:block;font-size:11px;color:#9aa3ae}
 .lock{display:inline-flex;align-items:center;gap:4px;padding:1px 7px;border-radius:7px;background:#16b77d26;color:#6fe0b0;font-weight:600;font-size:11px}
-.mic{width:36px;height:36px;border-radius:50%;background:#2f6ef3;display:grid;place-items:center;flex:none}
-.mic svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2}
+.mic{width:38px;height:38px;border-radius:50%;background:#f5f6f8;display:grid;place-items:center;flex:none}
+.mic svg{width:16px;height:16px;fill:none;stroke:#09090b;stroke-width:2}
 .win{position:relative;z-index:1;background:#fbfbfa;color:#1b1d22;border-radius:14px;overflow:hidden;box-shadow:0 20px 40px -20px #0009;height:clamp(250px,30vw,340px)}
 .chrome{display:flex;align-items:center;gap:7px;padding:10px 12px;border-bottom:1px solid #ecebe7;font-size:12px;color:#7a7f88}
 .chrome .tl{width:11px;height:11px;flex:none;border-radius:50%;background:#ff5f57}.chrome .tl+.tl{background:#febc2e}.chrome .tl+.tl+.tl{background:#28c840;margin-right:8px}
@@ -96,7 +100,7 @@ nav .btn{min-height:40px;padding:0 16px;font-size:15px}
 @keyframes pop{from{transform:scale(.2);opacity:0}}
 @keyframes ping{50%{box-shadow:0 0 0 12px #35c9da22,0 6px 14px -4px #0008}}}
 /* facts */
-.facts{border-block:1px solid var(--line);background:var(--paper)}
+.facts{border-block:1px solid var(--line);background:#fbfcff}
 .facts .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
 .fact strong{display:block;font-size:clamp(34px,4vw,48px);line-height:1;letter-spacing:-.03em;font-weight:600;margin-bottom:8px}
 .fact strong em{color:var(--indigo)}
@@ -116,6 +120,12 @@ nav .btn{min-height:40px;padding:0 16px;font-size:15px}
 .mini .speak i{font-style:normal;color:#8fdce6}
 .mini .muted{color:var(--soft);font-size:13px}
 @media(max-width:900px){.steps{grid-template-columns:minmax(0,1fr)}}
+/* demo */
+.demo{padding-top:clamp(40px,5vw,72px)}
+.demo-wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(28px,5vw,64px);align-items:center}
+.gif{margin:0;border-radius:24px;border:1px solid var(--line);background:#fff;box-shadow:var(--shadow);overflow:hidden}
+.gif img{display:block;width:100%;height:auto}
+@media(max-width:900px){.demo-wrap{grid-template-columns:minmax(0,1fr)}}
 /* private */
 .private{background:var(--wash)}
 .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:center}
@@ -153,12 +163,12 @@ summary:after{content:"+";position:absolute;right:4px;top:16px;font-size:28px;fo
 details[open] summary:after{transform:rotate(45deg)}
 details p{padding:0 0 22px;color:var(--soft);max-width:62ch}
 /* cta + footer */
-.final{background:var(--ink);color:var(--bg);text-align:center}
-.final h2 em{color:#35c9da}
-.final .lede{margin:18px auto 0;color:color-mix(in srgb,var(--bg) 70%,transparent)}
+.final{background:linear-gradient(120deg,#2ee6a8 0%,#12a4b8 45%,#4f46e5 100%);color:#fff;text-align:center}
+.final h2 em{color:#fff}
+.final .lede{margin:18px auto 0;color:#ffffffd9}
 .final .ctas{justify-content:center}
-.final .btn{background:transparent;color:var(--bg);border-color:color-mix(in srgb,var(--bg) 30%,transparent)}
-.final .btn.main{background:var(--bg);color:var(--ink);border-color:var(--bg)}
+.final .btn{background:#ffffff26;color:#fff;border-color:#ffffff66}
+.final .btn.main{background:#fff;color:var(--ink);border-color:#fff}
 footer{padding:32px max(5vw,16px);color:var(--soft);font-size:14px}
 footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center}
 footer .wrap a{text-decoration:none}footer .wrap a:hover{color:var(--ink)}
@@ -196,7 +206,7 @@ footer .credit{margin-left:auto}
 
     <figure class="desk" aria-label="Openly replaying a skill called weekly report in a notes app" style="margin:0">
       <div class="bar">
-        <img src="icon.svg" alt="">
+        <span class="orb" aria-hidden="true"></span>
         <div class="say">“do <i>weekly report</i>”<span class="meta">Ollama · qwen3-vl · <span class="lock">🔒&#xFE0E; Private</span></span></div>
         <div class="mic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>
       </div>
@@ -219,9 +229,20 @@ footer .credit{margin-left:auto}
 
 <section class="facts band" aria-label="Openly in numbers" style="padding-block:clamp(28px,4vw,48px)">
   <div class="wrap">
-    <div class="fact"><strong>~80 <em>ms</em></strong><p>to find a recorded button again by its picture, even after it moves.</p></div>
+    <div class="fact"><strong>~0.1 <em>s</em></strong><p>to click a button you name, like “click Send”. No screenshot, no model.</p></div>
     <div class="fact"><strong>5 <em>routes</em></strong><p>out of your Mac closed in Private mode: model APIs, sockets, updates, web views, Electron’s network.</p></div>
     <div class="fact"><strong>0 <em>keystrokes</em></strong><p>recorded while it watches. You fill in any typing yourself when you review.</p></div>
+  </div>
+</section>
+
+<section class="band demo" aria-label="Openly in action">
+  <div class="wrap demo-wrap">
+    <div>
+      <span class="label">See it work</span>
+      <h2 style="margin-top:14px">Teach it once, <em>then say it with a blank.</em></h2>
+      <p class="lede" style="margin-top:18px">Name a skill “send report to {person}”, type “Hi {person}” in one step, and say “do send report to Alex”. The island shows each step as it runs. Say “show me …” first for a dry run that points at every button without clicking.</p>
+    </div>
+    <figure class="gif"><img src="openly-demo.gif" width="640" height="467" loading="lazy" alt="The Openly island: “watch me” records four clicks, “done” saves the skill, and “do send report to Alex” runs it with each step checked off."></figure>
   </div>
 </section>
 
@@ -301,10 +322,10 @@ footer .credit{margin-left:auto}
       <p class="lede">Press Ctrl + Space anywhere. Built-in commands run instantly without a model. Questions about your screen go to the model on your Mac.</p>
     </div>
     <div class="chips">
-      <span class="chip t">watch me</span><span class="chip t">done</span><span class="chip t">do weekly report</span><span class="chip t">list my skills</span>
+      <span class="chip t">watch me</span><span class="chip t">done</span><span class="chip t">do weekly report</span><span class="chip t">do send report to Alex</span><span class="chip t">show me weekly report</span><span class="chip t">list my skills</span><span class="chip">click Send</span>
       <span class="chip">scroll down</span><span class="chip">open calculator</span><span class="chip">press primary+t</span><span class="chip">point to the Save button</span><span class="chip">a little more</span><span class="chip">what does this error mean?</span>
     </div>
-    <p class="legend">Teal: Teach it once. Grey: built-in commands and questions.</p>
+    <p class="legend">Teal: Teach it once. Grey: quick clicks, built-in commands and questions.</p>
   </div>
 </section>
 

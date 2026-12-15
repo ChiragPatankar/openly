@@ -40,13 +40,14 @@ body {
 
 /* The island itself */
 main {
-  margin: 4px 10px 14px;
+  /* The shadow must fit inside this margin: the window edge would cut it
+     off and leave a faint box around the island. */
+  margin: 4px 12px 20px;
   background: var(--island);
   border-radius: 30px;
   box-shadow:
     0 0 0 1px #ffffff12,
-    0 18px 40px -12px #000000c0,
-    0 4px 12px #00000060;
+    0 8px 18px -6px #000000b0;
   overflow: hidden;
   transition: border-radius 0.25s ease;
 }
@@ -54,9 +55,6 @@ main:has(#settings:not([hidden])),
 main:has(#progress:not([hidden])),
 main:has(#response:not([hidden])) {
   border-radius: 26px;
-}
-main:has(#settings:not([hidden])) {
-  margin: 4px 10px 14px;
 }
 
 #command,
