@@ -114,6 +114,8 @@ class Teacher {
         return "Forgot “" + meaning.skill.name + "”.";
       case "run":
         return this.run(meaning.skill, meaning.values);
+      case "preview":
+        return this.run(meaning.skill, meaning.values, { preview: true });
     }
     throw Error("Unknown teaching command.");
   }
@@ -451,8 +453,8 @@ class Teacher {
   // Find where a recorded click belongs on the current screen: by its
   // accessibility name first, then by its picture. Never fall back to a
   // blind click at the old position.
-  async locate(step) {
-    this.deps.clearMarks();
+  async locate(step, { keepMarks = false } = {}) {
+    if (!keepMarks) this.deps.clearMarks();
     if (step.control) {
       const items = await this.deps.map().catch(() => []);
       const name = step.control.name.toLowerCase();
@@ -504,7 +506,7 @@ class Teacher {
     });
     return response === 0;
   }
-  async run(saved, values = {}) {
+  async run(saved, values = {}, { preview = false } = {}) {
     // Fill in the blanks you said: "do send report to Alex".
     const skill = {
       ...saved,
@@ -525,7 +527,8 @@ class Teacher {
           "”.",
       );
     if (this.teaching) return this.progress();
-    if (!(await this.confirm(skill))) return "Cancelled.";
+    // A preview only points, so it needs no confirmation.
+    if (!preview && !(await this.confirm(skill))) return "Cancelled.";
     // The dialog can leave the bar focused, which reads as "you took control".
     await this.deps.release?.();
     const token = this.deps.epoch();
@@ -596,15 +599,24 @@ class Teacher {
         steps.push({ label: total - from - 5 + " more", state: "more" });
       this.deps.progress?.({
         mode: "run",
-        title: finished ? skill.name + " · done" : skill.name,
+        title:
+          (preview ? "Preview · " : "") +
+          skill.name +
+          (finished ? " · done" : ""),
         count: finished ? "✓" : current + 1 + " / " + total,
         done: finished ? total : current,
         total,
         steps,
-        hint: finished ? "" : "Move the mouse or press Esc to stop",
+        hint: finished
+          ? ""
+          : preview
+            ? "Showing each step. Nothing is clicked or typed."
+            : "Move the mouse or press Esc to stop",
         finished,
       });
     };
+    let last = null;
+    const unseen = [];
     for (const [i, step] of skill.steps.entries()) {
       if (stopped()) throw Error("Cancelled");
       const label = describe(step);
@@ -619,7 +631,33 @@ class Teacher {
         continue;
       }
       if (step.action === "wait") {
-        await pause(step.seconds * 1000);
+        if (!preview) await pause(step.seconds * 1000);
+        continue;
+      }
+      if (preview && (step.action === "type" || step.action === "press")) {
+        // Show what would be typed next to the last target, then move on.
+        if (last)
+          this.deps.mark({
+            action: "label",
+            text: i + 1 + " · " + label,
+            x: last.x,
+            y: Math.min(990, last.y + 40),
+          });
+        await pause(800);
+        continue;
+      }
+      if (preview) {
+        const target = await this.locate(step, { keepMarks: true });
+        if (target) {
+          last = target;
+          this.deps.mark({
+            action: "label",
+            text: String(i + 1),
+            x: target.x,
+            y: target.y,
+          });
+        } else unseen.push(i + 1);
+        await pause(900);
         continue;
       }
       if (step.action === "type" || step.action === "press") {
@@ -654,6 +692,24 @@ class Teacher {
       await settle();
     }
     showRun(total, true);
+    if (preview) {
+      const clicks = skill.steps.filter((s) =>
+        clickActions.includes(s.action),
+      ).length;
+      return unseen.length
+        ? "Preview · found " +
+            (clicks - unseen.length) +
+            " of " +
+            clicks +
+            " targets. Step " +
+            unseen.join(", ") +
+            " isn’t on screen yet. It may appear after an earlier click."
+        : "Preview · all " +
+            clicks +
+            " targets found. Say “do " +
+            skill.name +
+            "” to run it.";
+    }
     return "Done · " + skill.name;
   }
   close() {

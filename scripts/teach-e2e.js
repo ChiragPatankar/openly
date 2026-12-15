@@ -246,7 +246,29 @@ app
       }
     }
 
-    log("5. Say “do test skill”");
+    log("5. Say “show me test skill for Alex” (dry run)");
+    await bar.webContents.executeJavaScript('$("answer").textContent=""');
+    command("show me test skill for Alex");
+    await until(
+      async () => /Preview ·|Paused|Cancelled/.test(await status()),
+      "preview to finish",
+      40000,
+    );
+    log("   status:", await status());
+    const previewClicks = await js("clicks.join(' ')");
+    const previewTyped = await js("box.value");
+    log(
+      "   after preview, clicks:",
+      JSON.stringify(previewClicks),
+      "typed:",
+      JSON.stringify(previewTyped),
+    );
+    if (previewClicks || previewTyped)
+      throw Error("The dry run clicked or typed");
+    if (!/all 3 targets found/.test(await status()))
+      throw Error("The dry run missed a target");
+
+    log("6. Say “do test skill”");
     const replayStart = performance.now();
     command("do test skill for Alex");
     await until(

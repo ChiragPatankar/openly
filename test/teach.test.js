@@ -248,3 +248,19 @@ test("blanks are checked when a skill is saved", () => {
   ])
     assert.throws(() => validateSkill({ name, steps }), error, name);
 });
+
+test("show me runs a dry run of a skill, blanks included", () => {
+  const skills = [
+    { name: "Weekly report" },
+    { name: "send report to {person}" },
+  ];
+  const run = (text) => intent(text, { skills });
+  assert.equal(run("show me weekly report").kind, "preview");
+  assert.equal(run("preview the weekly report").skill, skills[0]);
+  assert.equal(run("show me how to do weekly report").kind, "preview");
+  assert.deepEqual(run("dry run send report to Alex").values, {
+    person: "Alex",
+  });
+  assert.equal(run("show me my skills").kind, "list");
+  assert.equal(run("show me the weather"), null);
+});

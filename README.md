@@ -33,6 +33,7 @@
 | `done`                                                | Opens a review window: delete or reorder steps, add typing, keys or waits, name the skill.                                 |
 | `do weekly report` (or just `weekly report`)          | Asks once, then replays it step by step.                                                                                   |
 | `do send report to Alex`                              | Runs a skill with a blank. Name it `send report to {person}` and type `Hi {person}` in a step, and Openly fills in “Alex”. |
+| `show me weekly report`                               | A dry run: labels each step’s button on screen and lists the steps, without clicking or typing anything.                   |
 | `list my skills` · `forget weekly report`             | Manages saved skills.                                                                                                      |
 | `scroll down` · `open calculator` · `press primary+t` | Built-in commands. Instant, no model needed.                                                                               |
 | `what does this error mean?`                          | Sends a screenshot to your **local** vision model.                                                                         |

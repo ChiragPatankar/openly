@@ -53,12 +53,33 @@ function intent(input, { teaching = false, skills = [] } = {}) {
   if (start && !/^(?:me|you)$/.test(start[1] || ""))
     return { kind: "start", name: start[1]?.trim() || "" };
   if (/^(?:teach me|teach you)$/.test(text)) return { kind: "start", name: "" };
-  if (/^(?:list|show)(?: my)? skills$|^what (?:skills|can you do)/.test(text))
+  if (
+    /^(?:list|show)(?: me)?(?: (?:my|all(?: my)?|the))? skills$|^what (?:skills|can you do)/.test(
+      text,
+    )
+  )
     return { kind: "list" };
   const forget = /^(?:forget|delete) (?:the )?(?:skill )?(.+)$/.exec(text);
   if (forget) {
     const skill = find(skills, forget[1]);
     if (skill) return { kind: "forget", skill };
+  }
+  // "show me weekly report": a dry run that points at each step's target
+  // and never clicks or types.
+  const preview =
+    /^(?:show me(?: how (?:to|you))?|preview|dry run|rehearse)(?: (?:do|run))? (.+)$/.exec(
+      text,
+    );
+  if (preview) {
+    const plain = find(skills, preview[1]);
+    if (plain && !blanks(plain.name).length)
+      return { kind: "preview", skill: plain, values: {} };
+    const rest = said(input).replace(
+      /^(?:show me(?: how (?:to|you))?|preview|dry run|rehearse)(?:\s+(?:do|run))?\s+/i,
+      "",
+    );
+    const filled = fillIn(skills, "do " + rest);
+    if (filled) return { kind: "preview", ...filled };
   }
   const run = /^(?:do|run|play|repeat|start) (.+)$/.exec(text);
   const skill = find(skills, run ? run[1] : text);
