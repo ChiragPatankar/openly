@@ -10,6 +10,7 @@
 </p>
 
 <p align="center">
+  <a href="https://openly-ebon.vercel.app">Website</a> ·
   <a href="LICENSE">MIT license</a> ·
   macOS (Apple silicon) · Windows and Linux: partial ·
   Beta
