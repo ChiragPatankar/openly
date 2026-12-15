@@ -40,13 +40,30 @@ const { Gemini } = require("./gemini");
 const LocalVision = require("./local-vision");
 const MiniCPM = require("./minicpm");
 const { Vercel, CustomGateway, gatewayModels } = require("./vercel");
-const { ready, discover, localSetup, endpoint } = require("./local-services");
+const {
+  ready,
+  discover,
+  localSetup,
+  endpoint,
+  transcribe,
+} = require("./local-services");
+const { wave } = require("./speech");
 // Load the local vision model before it's needed, so the first request
 // doesn't pay for reading the weights (about 3 s for a 2B model).
 let warmedAt = 0;
 function warmModel() {
-  if (provider() !== "ollama" || Date.now() - warmedAt < 120000) return;
+  if (Date.now() - warmedAt < 120000) return;
   warmedAt = Date.now();
+  // Whisper's first transcription is slow too (~1.7 s instead of ~0.7 s).
+  // Half a second of silence warms it up. Errors just mean it isn't running.
+  if (["ollama", "studio", "vercel", "custom"].includes(provider()))
+    transcribe(
+      wave(Buffer.alloc(16000), 16000),
+      fetch,
+      AbortSignal.timeout(20000),
+      "en",
+    ).catch(() => {});
+  if (provider() !== "ollama") return;
   fetch(endpoint("ollama") + "/api/generate", {
     method: "POST",
     redirect: "error",

@@ -72,11 +72,13 @@ npm ci
 node node_modules/electron/install.js     # downloads the Electron runtime
 ```
 
-For voice, start a local Whisper server with any whisper.cpp model, for example:
+For voice, put a whisper.cpp model in `~/.cache/whisper` (for example [`ggml-base.bin`](https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin), or `ggml-large-v3-turbo.bin` for better accuracy) and start the local server:
 
 ```sh
-whisper-server -m ggml-base.bin --host 127.0.0.1 --port 8178
+npm run whisper
 ```
+
+It listens only on this computer and is tuned for short commands: about 0.7 s per command with `large-v3-turbo` on an M4, instead of ~5 s with default settings.
 
 Then launch Openly:
 

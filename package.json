@@ -9,6 +9,7 @@
   "scripts": {
     "start": "node scripts/start.js",
     "start:mac": "bash scripts/start-mac.sh",
+    "whisper": "bash scripts/whisper.sh",
     "test": "node --test",
     "pack": "electron-builder --dir",
     "dist": "electron-builder",
