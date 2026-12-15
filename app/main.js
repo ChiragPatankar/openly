@@ -1175,6 +1175,7 @@ else
       },
       release,
       status,
+      progress: (data) => ui("progress", data),
       epoch: () => epoch,
     });
     position(compact.height);

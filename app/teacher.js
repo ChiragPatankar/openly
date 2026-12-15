@@ -118,6 +118,25 @@ class Teacher {
 
   // --- Recording ---------------------------------------------------------------
 
+  // What the island shows while teaching: a red dot and the last few steps.
+  showTeaching() {
+    const steps = this.session?.steps || [];
+    const labels = steps.map((s) =>
+      s.placeholder ? "You typed something" : describe(s),
+    );
+    const shown = labels.slice(-4).map((label) => ({ label, state: "done" }));
+    if (labels.length > 4)
+      shown.unshift({ label: labels.length - 4 + " earlier", state: "more" });
+    this.deps.progress?.({
+      mode: "teach",
+      title: "Watching" + (this.session?.name ? " · " + this.session.name : ""),
+      count: steps.length + (steps.length === 1 ? " step" : " steps"),
+      steps: shown.length
+        ? shown
+        : [{ label: "Do the task. Each click becomes a step.", state: "more" }],
+      hint: "Say or type “done” when finished",
+    });
+  }
   progress() {
     const n = this.session?.steps.length || 0;
     return (
@@ -141,6 +160,7 @@ class Teacher {
       typed: false,
     });
     session.poll = setInterval(() => this.sample(session), 16);
+    this.showTeaching();
     this.refresh(session);
     return this.progress();
   }
@@ -232,6 +252,7 @@ class Teacher {
       const last = session.steps.at(-1);
       if (last && last.action === "click") last.action = "double_click";
       this.deps.status(this.progress());
+      this.showTeaching();
       return;
     }
     if (session.steps.length >= maxSteps) {
@@ -289,10 +310,12 @@ class Teacher {
       y,
     });
     this.deps.status(this.progress());
+    this.showTeaching();
   }
   stopRecording() {
     const session = this.session;
     if (!session) return null;
+    this.deps.progress?.(null);
     clearInterval(session.poll);
     this.session = null;
     return session;
@@ -536,12 +559,38 @@ class Teacher {
       }
     };
     const total = skill.steps.length;
+    // The island lists a window of steps around the current one.
+    const showRun = (current, finished = false) => {
+      const from = Math.max(0, Math.min(current - 2, total - 5));
+      const steps = skill.steps.slice(from, from + 5).map((s, k) => ({
+        label: describe(s),
+        state:
+          finished || from + k < current
+            ? "done"
+            : from + k === current
+              ? "now"
+              : "",
+      }));
+      if (from + 5 < total)
+        steps.push({ label: total - from - 5 + " more", state: "more" });
+      this.deps.progress?.({
+        mode: "run",
+        title: finished ? skill.name + " · done" : skill.name,
+        count: finished ? "✓" : current + 1 + " / " + total,
+        done: finished ? total : current,
+        total,
+        steps,
+        hint: finished ? "" : "Move the mouse or press Esc to stop",
+        finished,
+      });
+    };
     for (const [i, step] of skill.steps.entries()) {
       if (stopped()) throw Error("Cancelled");
       const label = describe(step);
       this.deps.status(
         skill.name + " · " + (i + 1) + "/" + total + " · " + label,
       );
+      showRun(i);
       if (step.action === "focus_app") {
         await focusApp(step.app);
         await front(step.app);
@@ -583,6 +632,7 @@ class Teacher {
       await this.deps.act([{ action: step.action, x: target.x, y: target.y }]);
       await settle();
     }
+    showRun(total, true);
     return "Done · " + skill.name;
   }
   close() {

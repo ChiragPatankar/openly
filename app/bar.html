@@ -12,12 +12,13 @@
   <body>
     <main>
       <form id="command">
-        <img
-          src="../assets/icon.svg"
-          width="26"
-          alt="Openly"
+        <span
+          id="orb"
+          role="img"
+          aria-label="Openly"
           title="Drag to move Openly"
-        />
+          ><i></i
+        ></span>
         <div id="entry">
           <input
             id="prompt"
@@ -67,6 +68,16 @@
           ><span class="waves"><i></i><i></i><i></i><i></i><i></i></span>
         </button>
       </form>
+      <section id="progress" hidden aria-live="polite">
+        <div class="ptop">
+          <span id="progressMark" aria-hidden="true"></span>
+          <strong id="progressTitle"></strong>
+          <span id="progressCount"></span>
+        </div>
+        <div class="track"><b id="progressBar"></b></div>
+        <ol id="progressSteps"></ol>
+        <p id="progressHint"></p>
+      </section>
       <section id="response" hidden>
         <div role="status" id="answer" dir="auto"></div>
         <button id="dismiss" title="Dismiss">×</button>
@@ -344,5 +355,6 @@
     <script src="setup.js"></script>
     <script src="setup-guide.js"></script>
     <script src="privacy.js"></script>
+    <script src="island.js"></script>
   </body>
 </html>
