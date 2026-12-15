@@ -9,7 +9,7 @@ const path = require("node:path");
 
 test("Codex starts without any provider API key in its environment", (t) => {
   // Let command() find a placeholder CLI. spawn is replaced, so nothing runs.
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "opensky-codex-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "openly-codex-"));
   const cli = path.join(
     dir,
     process.platform === "win32" ? "codex.exe" : "codex",
@@ -21,7 +21,7 @@ test("Codex starts without any provider API key in its environment", (t) => {
     "OPENROUTER_API_KEY",
     "GEMINI_API_KEY",
     "AI_GATEWAY_API_KEY",
-    "OPENSKY_CUSTOM_API_KEY",
+    "OPENLY_CUSTOM_API_KEY",
   ];
   const saved = { ...process.env };
   for (const key of keys) process.env[key] = "sample-" + key;

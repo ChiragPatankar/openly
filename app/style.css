@@ -309,6 +309,27 @@ footer {
   border-radius: 50%;
   flex: none;
 }
+#lock {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: none;
+  padding: 0 6px 0 4px;
+  border-radius: 8px;
+  color: light-dark(#0d7a52, #6fe0b0);
+  background: light-dark(#16b77d1f, #16b77d26);
+  font-weight: 600;
+}
+#lock svg {
+  width: 10px;
+  height: 10px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+#privateHint.blocked {
+  color: light-dark(#0d7a52, #6fe0b0);
+}
 #identity.listening #dot {
   background: #16b77d;
 }
@@ -556,4 +577,8 @@ footer button {
   width: 100%;
   padding: 10px;
   margin-top: 10px;
+}
+#checkUpdates:disabled {
+  opacity: 0.45;
+  cursor: default;
 }

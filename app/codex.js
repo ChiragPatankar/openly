@@ -49,7 +49,7 @@ class Server {
     delete env.OPENROUTER_API_KEY;
     delete env.GEMINI_API_KEY;
     delete env.AI_GATEWAY_API_KEY;
-    delete env.OPENSKY_CUSTOM_API_KEY;
+    delete env.OPENLY_CUSTOM_API_KEY;
     this.child = spawn(
       program,
       [
@@ -131,8 +131,8 @@ class Server {
   async account() {
     await this.request("initialize", {
       clientInfo: {
-        name: "opensky",
-        title: "Opensky",
+        name: "openly",
+        title: "Openly",
         version: require("../package.json").version,
       },
       capabilities: { experimentalApi: true },
@@ -217,7 +217,7 @@ class Subscription {
   }
   async start() {
     if (!(await this.server.account()))
-      throw Error("Sign in with ChatGPT in Opensky Settings.");
+      throw Error("Sign in with ChatGPT in Openly Settings.");
     const { data } = await this.server.request("model/list");
     const models = require("./providers").codexModels(data);
     const model = this.model

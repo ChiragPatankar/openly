@@ -178,7 +178,7 @@ let customRoot = "";
 function updateCustomRoot() {
   const cred = prefs.credentials.custom;
   let root = "";
-  let hint = tr("Use HTTPS or a local server. Opensky adds /chat/completions.");
+  let hint = tr("Use HTTPS or a local server. Openly adds /chat/completions.");
   try {
     root = normalizeBaseUrl($("baseUrl").value);
   } catch (error) {
@@ -197,7 +197,7 @@ function updateCustomRoot() {
   $("baseHint").textContent = hint;
   $("key").disabled = !root || fromEnv;
   $("key").placeholder = fromEnv
-    ? tr("Using {variable}", { variable: "OPENSKY_CUSTOM_API_KEY" })
+    ? tr("Using {variable}", { variable: "OPENLY_CUSTOM_API_KEY" })
     : saved
       ? tr("Saved in your key store")
       : remove
@@ -232,7 +232,7 @@ function refreshVoice() {
       )
     : selected() === "minicpm"
       ? tr(
-          "Starts streaming mic audio and screen images to the local MiniCPM server when Opensky opens.",
+          "Starts streaming mic audio and screen images to the local MiniCPM server when Openly opens.",
         )
       : usesWhisper()
         ? tr(
@@ -240,7 +240,7 @@ function refreshVoice() {
           )
         : live
           ? tr(
-              "Opening Opensky will stream your mic and primary screen to {provider} until you stop. API charges may apply.",
+              "Opening Openly will stream your mic and primary screen to {provider} until you stop. API charges may apply.",
               {
                 provider:
                   selected() === "gemini"
@@ -250,10 +250,10 @@ function refreshVoice() {
             )
           : selected() === "api"
             ? tr(
-                "Starts streaming microphone audio to OpenAI when Opensky opens.",
+                "Starts streaming microphone audio to OpenAI when Openly opens.",
               )
             : tr(
-                "Starts the microphone when Opensky opens. Spoken commands and screen images go to {provider}.",
+                "Starts the microphone when Openly opens. Spoken commands and screen images go to {provider}.",
                 { provider: names[selected()] },
               );
   buttons();
@@ -580,7 +580,7 @@ async function checkPermission(name) {
         error: message(e),
       }) +
         (prefs.platform === "darwin"
-          ? tr(" After granting access, quit and reopen Opensky.")
+          ? tr(" After granting access, quit and reopen Openly.")
           : ""),
     );
   }
@@ -649,8 +649,8 @@ async function openSettings(saved, reconnect = false) {
   tested.clear();
   first = !prefs.onboarded;
   $("title").textContent = first
-    ? tr("Welcome to Opensky")
-    : tr("Opensky settings");
+    ? tr("Welcome to Openly")
+    : tr("Openly settings");
   $("subtitle").textContent = first
     ? tr("Choose a connection, then check access.")
     : tr("Manage your connection and desktop access.");
@@ -658,7 +658,7 @@ async function openSettings(saved, reconnect = false) {
   $("settings").hidden = false;
   $("shortcut").textContent = prefs.shortcut;
   $("pointerMode").value = prefs.pointerMode;
-  $("appVersion").textContent = "Opensky " + prefs.version;
+  $("appVersion").textContent = "Openly " + prefs.version;
   $("updateRow").hidden = !prefs.packaged;
   $("automaticUpdates").checked = prefs.automaticUpdates;
   $("provider").value = prefs.provider;

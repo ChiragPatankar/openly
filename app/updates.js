@@ -1,5 +1,5 @@
 const { translate } = require("./i18n");
-const repository = "saadkamal/opensky";
+const repository = "ChiragPatankar/openly";
 const github = "https://github.com/" + repository + "/releases";
 const catalog =
   "https://api.github.com/repos/" + repository + "/releases?per_page=30";
@@ -50,7 +50,7 @@ function findUpdate(releases, current, platform, arch) {
       ],
     }[platform];
     if (!target) continue;
-    const prefix = "Opensky-" + version + "-";
+    const prefix = "Openly-" + version + "-";
     const file = prefix + target[0];
     const manual =
       platform === "linux"
@@ -129,7 +129,7 @@ class Updates {
     const response = await this.request(catalog, {
       headers: {
         Accept: "application/vnd.github+json",
-        "User-Agent": "Opensky-update-check",
+        "User-Agent": "Openly-update-check",
       },
       redirect: "error",
       signal: AbortSignal.timeout(12000),
@@ -145,7 +145,7 @@ class Updates {
   async confirm(message, detail, action) {
     const result = await this.dialog.showMessageBox({
       type: "info",
-      title: this.tr("Opensky updates"),
+      title: this.tr("Openly updates"),
       message,
       detail,
       buttons: action ? [this.tr(action), this.tr("Later")] : [this.tr("OK")],
@@ -163,7 +163,7 @@ class Updates {
       if (!update) {
         if (manual)
           await this.confirm(
-            this.tr("Opensky is up to date"),
+            this.tr("Openly is up to date"),
             this.tr(
               "You’re running {version}. No newer compatible download is available.",
               { version: this.current },
@@ -171,7 +171,7 @@ class Updates {
           );
         return;
       }
-      const available = this.tr("Opensky {version} is available", {
+      const available = this.tr("Openly {version} is available", {
         version: update.version,
       });
       if (!manual) {
@@ -222,7 +222,7 @@ class Updates {
         );
       if (
         await this.confirm(
-          this.tr("Opensky {version} is ready", { version: update.version }),
+          this.tr("Openly {version} is ready", { version: update.version }),
           this.tr(
             "Restart to install the update. Your preferences will be preserved.",
           ),
@@ -288,7 +288,7 @@ class Updates {
     if (!check?.isUpdateAvailable) throw Error("Update unavailable");
     verifyManifest(check.updateInfo, update);
     this.progress(
-      this.tr("Downloading Opensky {version}…", { version: update.version }),
+      this.tr("Downloading Openly {version}…", { version: update.version }),
     );
     await engine.downloadUpdate();
     this.progress("");

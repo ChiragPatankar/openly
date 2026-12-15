@@ -55,7 +55,7 @@ module.exports = async function checkControls(bar) {
         'document.getElementById("allow").click()',
       );
       ipcMain.emit(
-        "opensky:review",
+        "openly:review",
         { sender: bar.webContents, senderFrame: bar.webContents.mainFrame },
         true,
       );
@@ -63,7 +63,7 @@ module.exports = async function checkControls(bar) {
       assert(reviewing());
       if (allow) {
         ipcMain.emit(
-          "opensky:review",
+          "openly:review",
           {
             sender: panel.webContents,
             senderFrame: panel.webContents.mainFrame,

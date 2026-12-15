@@ -67,12 +67,16 @@ function quartz() {
   const idle = lib.func(
     "double CGEventSourceSecondsSinceLastEventType(int, uint32_t)",
   );
+  // Polls physical button state. Teaching mode uses it to notice clicks
+  // without an event tap, so no Input Monitoring permission is needed.
+  const button = lib.func("bool CGEventSourceButtonState(int, uint32_t)");
   const emit = (e) => {
     post(0, e);
     release(e);
   };
   return {
     typing: () => idle(1, 10) < 0.032,
+    buttons: () => ({ left: !!button(0, 0), right: !!button(0, 1) }),
     move: (p) => emit(mouse(null, 5, p, 0)),
     click(p, button, count) {
       const right = button === "right";
@@ -128,6 +132,10 @@ function windows() {
     active,
     focus,
     typing: () => windowsTyping(held),
+    buttons: () => ({
+      left: (held(1) & 0x8000) !== 0,
+      right: (held(2) & 0x8000) !== 0,
+    }),
     move: (p) => {
       if (!move(p.x, p.y)) throw Error("Windows could not move the pointer.");
     },

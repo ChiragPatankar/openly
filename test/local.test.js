@@ -92,12 +92,12 @@ function callbacks(events) {
 }
 test("local endpoints are restricted to IPv4 loopback and valid ports", () => {
   assert.equal(
-    endpoint("studio", { OPENSKY_STUDIO_PORT: "8181" }),
+    endpoint("studio", { OPENLY_STUDIO_PORT: "8181" }),
     "http://127.0.0.1:8181",
   );
   for (const port of ["0", "65536", "080", "8080@host", "8443/path"]) {
     assert.throws(
-      () => endpoint("studio", { OPENSKY_STUDIO_PORT: port }),
+      () => endpoint("studio", { OPENLY_STUDIO_PORT: port }),
       /Invalid local port/,
     );
   }

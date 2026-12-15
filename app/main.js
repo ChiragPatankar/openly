@@ -19,6 +19,12 @@ const {
 } = require("electron");
 const fs = require("node:fs");
 const path = require("node:path");
+// Install the Private mode guard before any client can open a connection.
+const { PrivateMode, localProviders } = require("./private");
+const privacy = new PrivateMode();
+privacy.install({ http: require("node:http"), https: require("node:https") });
+const privateMessage =
+  "Private mode is on. Choose Ollama, MonstarX Studio or MiniCPM, or turn Private mode off in Preferences.";
 const { execFile } = require("node:child_process");
 const { promisify } = require("node:util");
 const { setTimeout: delay } = require("node:timers/promises");
@@ -67,10 +73,16 @@ const {
   alignWindowsPointer,
 } = require("./input-guard");
 const { language, translate } = require("./i18n");
+const { Teacher } = require("./teacher");
 let locale = "en";
 const tr = (text, values) => translate(locale, text, values);
 let visibility;
-const provider = () => config.provider || availableKey(config) || "chatgpt";
+const provider = () => {
+  const chosen = config.provider || availableKey(config) || "ollama";
+  return privacy.enabled && !localProviders.includes(chosen)
+    ? "ollama"
+    : chosen;
+};
 let auth;
 async function account(login) {
   auth?.close("Sign-in cancelled.");
@@ -113,8 +125,19 @@ async function account(login) {
     if (auth === client) auth = null;
   }
 }
-ipcMain.handle("account", (_, login) => account(login));
+ipcMain.handle("account", (_, login) => {
+  if (privacy.enabled) throw Error(privateMessage);
+  return account(login);
+});
 const shortcuts = new LocalCommands();
+// Teaching phrases ("watch me", "done") and saved skill names take priority
+// over built-in commands. The teacher is created once the app is ready.
+let teacher;
+{
+  const builtIn = shortcuts.match.bind(shortcuts);
+  shortcuts.match = (input, language) =>
+    teacher?.match(input) || builtIn(input, language);
+}
 const linux = process.platform === "linux";
 const driver = linux ? require("./linux").linux() : require("./native");
 // Keep overlay bounds and input transparency under XWayland. Hyprland handles
@@ -173,11 +196,32 @@ const updates = new Updates({
   busy: () => busy || voice,
   beforeRestart: () => stop(),
   progress: (text) => {
-    tray?.setToolTip(text || (voice ? listeningTip() : "Opensky"));
+    tray?.setToolTip(text || (voice ? listeningTip() : "Openly"));
     ui("updateProgress", text);
   },
 });
-ipcMain.handle("checkUpdates", () => updates.check());
+function checkUpdates() {
+  if (privacy.enabled) {
+    show();
+    status(tr("Update checks are off in Private mode."));
+    return;
+  }
+  return updates.check();
+}
+ipcMain.handle("checkUpdates", checkUpdates);
+ipcMain.handle("privacy", () => privacy.summary());
+ipcMain.handle("privateMode", (_, enabled) => {
+  const next = { ...config, privateMode: enabled === true };
+  // Turning it on never leaves a cloud connection selected.
+  if (next.privateMode && !localProviders.includes(provider()))
+    next.provider = "ollama";
+  fs.writeFileSync(configPath, JSON.stringify(next), { mode: 0o600 });
+  config = next;
+  privacy.set(next.privateMode);
+  updates.schedule(!!next.automaticUpdates && !privacy.enabled);
+  stop();
+  return settings();
+});
 // Like update checks, pointer tolerance is available without a provider.
 ipcMain.handle("pointerMode", (_, mode) => {
   if (mode !== pointerMode(mode)) throw Error("Unknown pointer tolerance.");
@@ -189,7 +233,7 @@ ipcMain.handle("automaticUpdates", (_, enabled) => {
   const next = { ...config, automaticUpdates: enabled === true };
   fs.writeFileSync(configPath, JSON.stringify(next), { mode: 0o600 });
   config = next;
-  updates.schedule(next.automaticUpdates);
+  updates.schedule(next.automaticUpdates && !privacy.enabled);
 });
 function settings() {
   return {
@@ -198,7 +242,7 @@ function settings() {
     automaticUpdates: !!config.automaticUpdates,
     provider: provider(),
     locale,
-    fallbackProvider: availableKey(config) || "gemini",
+    fallbackProvider: availableKey(config) || "ollama",
     defaults,
     models: modelSettings(config),
     liveModels,
@@ -215,6 +259,9 @@ function settings() {
     autoListen: !!config.autoListen,
     localVoice: !!config.localVoice,
     onboarded: !!config.onboarded,
+    privateMode: privacy.enabled,
+    privacy: privacy.summary(),
+    localProviders,
     platform: process.platform,
     hypr: !!driver.hypr,
     permissions: permissionState(),
@@ -257,7 +304,7 @@ ipcMain.handle("permissions", async (_, action) => {
     shell.openExternal("ms-settings:privacy-microphone");
   if (action === "help" && linux)
     shell.openExternal(
-      "https://github.com/saadkamal/opensky/blob/main/docs/linux.md",
+      "https://github.com/ChiragPatankar/openly/blob/main/docs/linux.md",
     );
   return permissionState();
 });
@@ -329,6 +376,8 @@ function cancel() {
   }
 }
 function stop(message = "") {
+  // Stop while teaching means "I'm done": open the review instead of losing it.
+  if (teacher?.teaching) message = message || teacher.finish();
   shortcuts.reset();
   clearTimeout(idleTimer);
   clearTimeout(escapeTimer);
@@ -337,22 +386,22 @@ function stop(message = "") {
   live = null;
   voice = busy = false;
   visibility?.restore();
-  tray?.setToolTip("Opensky");
+  tray?.setToolTip("Openly");
   globalShortcut.unregister("Escape");
   ui("reset");
   status(message);
 }
 function listeningTip() {
   return liveModels[provider()] || provider() === "minicpm"
-    ? tr("Opensky · Sharing screen and microphone")
-    : tr("Opensky · Listening");
+    ? tr("Openly · Sharing screen and microphone")
+    : tr("Openly · Listening");
 }
 function finish(message) {
   if (guard.unverified)
     message = tr("No visible change. Check the result before continuing.");
   guard.reset();
   visibility?.restore();
-  tray?.setToolTip(voice ? listeningTip() : "Opensky");
+  tray?.setToolTip(voice ? listeningTip() : "Openly");
   disarm();
   busy = false;
   status(message);
@@ -482,6 +531,13 @@ async function openProgram(name) {
 }
 let executing;
 async function act(steps, localOnly = false) {
+  if (teacher?.handles(steps)) {
+    const result = await teacher.handle(steps[0]);
+    // Keep Stop visible while teaching. It finishes the recording.
+    if (teacher.teaching)
+      setTimeout(() => teacher?.teaching && ui("busy", true));
+    return result;
+  }
   validate(steps);
   if (executing === epoch || reviewing())
     throw Error("Paused · Another action is pending.");
@@ -569,7 +625,7 @@ async function execute(steps, localOnly) {
       if (token !== epoch) return;
       const file = path.join(
         app.getPath("videos"),
-        "Opensky-" + Date.now() + ".webm",
+        "Openly-" + Date.now() + ".webm",
       );
       await fs.promises.writeFile(file, Buffer.from(data));
       result = localOnly
@@ -683,6 +739,8 @@ function connect() {
   clearTimeout(idleTimer);
   if (live) return live;
   const mode = provider();
+  if (privacy.enabled && !localProviders.includes(mode))
+    throw Error(tr(privateMessage));
   const key = apiKey();
   if (mode === "vercel" && !key)
     throw Error(tr("Add your Vercel AI Gateway API key in Settings."));
@@ -707,7 +765,7 @@ function connect() {
   let settled;
   function prepare() {
     if (visibility.park()) {
-      tray.setToolTip(voice ? listeningTip() : tr("Opensky · Working"));
+      tray.setToolTip(voice ? listeningTip() : tr("Openly · Working"));
       settled = delay(55);
     }
   }
@@ -770,7 +828,7 @@ ipcMain.handle("localModels", (_, id) => discover(id));
 ipcMain.handle("localSetup", () => localSetup());
 ipcMain.handle("localGuide", () =>
   shell.openExternal(
-    "https://github.com/saadkamal/opensky/blob/main/docs/local.md",
+    "https://github.com/ChiragPatankar/openly/blob/main/docs/local.md",
   ),
 );
 ipcMain.handle("getKey", (_, id) => {
@@ -786,6 +844,8 @@ ipcMain.handle("getKey", (_, id) => {
     return shell.openExternal("https://platform.openai.com/api-keys");
 });
 ipcMain.handle("save", (_, prefs) => {
+  if (privacy.enabled && !localProviders.includes(prefs?.provider))
+    throw Error(privateMessage);
   const next = saveConfig(config, prefs, safeStorage);
   if (prefs.provider === "openrouter") {
     const entry = routerList?.find((m) => m.id === prefs.model);
@@ -975,6 +1035,7 @@ function windowFor(file, options) {
   return win;
 }
 function cleanup() {
+  teacher?.close();
   guard.reset();
   epoch++;
   disarm();
@@ -995,6 +1056,26 @@ else
   app.whenReady().then(() => {
     locale = language(app.getPreferredSystemLanguages()[0] || app.getLocale());
     configPath = path.join(app.getPath("userData"), "preferences.json");
+    // Openly was built from Opensky. Bring over settings and skills from a
+    // copy that ran under the old name, once, and never overwrite.
+    const legacy = path.join(app.getPath("appData"), "Open" + "sky");
+    if (
+      !fs.existsSync(configPath) &&
+      fs.existsSync(path.join(legacy, "preferences.json"))
+    ) {
+      try {
+        fs.mkdirSync(app.getPath("userData"), { recursive: true });
+        fs.copyFileSync(path.join(legacy, "preferences.json"), configPath);
+        if (fs.existsSync(path.join(legacy, "skills")))
+          fs.cpSync(
+            path.join(legacy, "skills"),
+            path.join(app.getPath("userData"), "skills"),
+            { recursive: true, force: false },
+          );
+      } catch {
+        console.warn("Could not bring over settings from Opensky.");
+      }
+    }
     if (fs.existsSync(configPath)) {
       try {
         const saved = JSON.parse(fs.readFileSync(configPath, "utf8"));
@@ -1003,6 +1084,10 @@ else
         console.warn("Could not read preferences. Using defaults.");
       }
     }
+    // On unless you turn it off.
+    privacy.set(config.privateMode !== false);
+    privacy.protect(session.defaultSession);
+    privacy.onBlock((summary) => ui("privacy", summary));
     session.defaultSession.setDisplayMediaRequestHandler(
       async (req, callback) => {
         if (req.frame !== bar.webContents.mainFrame) return callback({});
@@ -1022,11 +1107,35 @@ else
     );
     overlay = windowFor("overlay", { focusable: false, ...primary().bounds });
     overlay.setIgnoreMouseEvents(true);
+    // Keep step labels out of screenshots, so they never confuse a model or
+    // the picture matching used to replay skills.
+    overlay.setContentProtection(true);
     bar = windowFor("bar", {
       ...compact,
       ...(mac ? { type: "panel" } : {}),
     });
     visibility = new Visibility(bar);
+    teacher = new Teacher({
+      dir: path.join(app.getPath("userData"), "skills"),
+      driver,
+      bar: () => bar,
+      overlay: () => overlay,
+      ownNames: [app.getName(), "Electron", "Openly"],
+      media,
+      map: () => guard.map(),
+      act: (steps) => act(steps, true),
+      mark,
+      clearMarks: () => {
+        clearTimeout(clearMarks);
+        if (overlay && !overlay.isDestroyed()) {
+          overlay.hide();
+          overlay.webContents.send("clear");
+        }
+      },
+      release,
+      status,
+      epoch: () => epoch,
+    });
     position(compact.height);
     if (process.platform === "win32")
       stopActiveWatch = watchActiveWindow(bar, () => {
@@ -1048,18 +1157,18 @@ else
         .createFromPath(path.join(__dirname, "../assets/tray.png"))
         .resize({ width: 18, height: 18 }),
     );
-    tray.setToolTip("Opensky");
+    tray.setToolTip("Openly");
     tray.setContextMenu(
       Menu.buildFromTemplate([
-        { label: tr("Show Opensky"), click: show },
+        { label: tr("Show Openly"), click: show },
         { label: tr("Stop"), click: () => stop() },
-        { label: tr("Check for Updates…"), click: () => updates.check() },
+        { label: tr("Check for Updates…"), click: checkUpdates },
         { type: "separator" },
-        { label: tr("Quit Opensky"), click: () => app.quit() },
+        { label: tr("Quit Openly"), click: () => app.quit() },
       ]),
     );
     tray.on("click", show);
-    updates.schedule(config.automaticUpdates);
+    updates.schedule(config.automaticUpdates && !privacy.enabled);
     app.on("activate", show);
     app.on("second-instance", (_, argv) => {
       if (argv.includes("--stop")) {

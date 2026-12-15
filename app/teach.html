@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; img-src 'self' data:; style-src 'self'"
+    />
+    <link rel="stylesheet" href="teach.css" />
+    <title>Review skill</title>
+  </head>
+  <body>
+    <header>
+      <img class="icon" alt="" src="../assets/icon.png" />
+      <span>Save this skill</span>
+    </header>
+    <label class="name">
+      Name
+      <input
+        id="name"
+        maxlength="60"
+        placeholder="e.g. weekly report"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <small>You’ll run it by saying “do <b id="echo">…</b>”.</small>
+    </label>
+    <ol id="steps"></ol>
+    <div class="add">
+      <span>Add</span>
+      <button data-add="type">Typing</button>
+      <button data-add="press">Keys</button>
+      <button data-add="wait">Wait</button>
+    </div>
+    <p id="error" role="alert"></p>
+    <footer>
+      <button id="cancel">Discard</button>
+      <button id="save" class="primary">Save skill</button>
+    </footer>
+    <script src="teach-ui.js"></script>
+  </body>
+</html>

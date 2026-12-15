@@ -52,7 +52,7 @@ function spoken(input) {
     .replace(/[.!?]+$/, "")
     .trim()
     .replace(/\s+/g, " ")
-    .replace(/^(?:hey,? )?open ?sky,? /, "")
+    .replace(/^(?:hey,? )?openly,? /, "")
     .replace(/^(?:can you |could you )/, "")
     .replace(/^please,? /, "")
     .replace(/,? please$/, "");
@@ -126,6 +126,9 @@ const actions = [
   "record",
   "wait",
 ];
+// Marks a step created by Openly itself (teaching and saved skills). A Symbol
+// never survives JSON, so no model reply can carry it.
+const internal = Symbol("internal");
 const number = { type: "number", minimum: 0, maximum: 1000 };
 const maxSteps = 8;
 const tool = {
@@ -173,6 +176,7 @@ function validate(steps) {
   if (!Array.isArray(steps) || !steps.length || steps.length > maxSteps)
     throw Error(`Expected 1–${maxSteps} actions`);
   for (const s of steps) {
+    if (s?.[internal] && steps.length === 1) continue;
     if (!s || !actions.includes(s.action)) throw Error("Unsupported action");
     const { action: a, x, y, w, h } = s;
     if (
@@ -213,6 +217,7 @@ function validate(steps) {
   return steps;
 }
 module.exports = {
+  internal,
   local,
   LocalCommands,
   programs,

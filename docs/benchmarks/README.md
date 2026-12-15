@@ -1,4 +1,6 @@
-# Opensky test data
+# Openly test data
+
+> Adapted from the [Opensky](https://github.com/saadkamal/opensky) documentation by Saad Kamal (MIT). Measurements, and “I” or “my”, refer to that project’s author.
 
 [Methods and limits](../latency.md) · [Scoring code](../../scripts/results.js) · [Original screenshots](screenshots/) · [Local setup](../local.md)
 

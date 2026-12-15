@@ -6,7 +6,7 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; media-src 'self' blob:; style-src 'self' 'unsafe-inline'"
     />
-    <title>Opensky</title>
+    <title>Openly</title>
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
@@ -15,19 +15,27 @@
         <img
           src="../assets/icon.svg"
           width="26"
-          alt="Opensky"
-          title="Drag to move Opensky"
+          alt="Openly"
+          title="Drag to move Openly"
         />
         <div id="entry">
           <input
             id="prompt"
             dir="auto"
-            placeholder="Ask Opensky…"
+            placeholder="Ask Openly…"
             autocomplete="off"
             aria-label="Command"
           />
           <div id="identity" hidden>
             <span id="dot"></span><span id="activeModel"></span
+            ><span
+              id="lock"
+              hidden
+              title="Private mode: nothing leaves this computer"
+              ><svg viewBox="0 0 16 16" aria-hidden="true">
+                <rect x="3" y="7" width="10" height="7" rx="1.5" />
+                <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" /></svg
+              >Private</span
             ><span id="state" role="status"></span>
           </div>
         </div>
@@ -67,7 +75,7 @@
         <header>
           <img src="../assets/icon.svg" width="36" alt="" />
           <div>
-            <strong id="title">Welcome to Opensky</strong
+            <strong id="title">Welcome to Openly</strong
             ><small id="subtitle">Set up your desktop assistant</small>
           </div>
           <button type="button" id="back" aria-label="Close settings">×</button>
@@ -252,8 +260,15 @@
           </div>
         </section>
         <section id="optionsPage" hidden>
+          <label class="row" for="privateMode"
+            >Private mode · nothing leaves this computer<input
+              type="checkbox"
+              id="privateMode"
+              aria-describedby="privateHint"
+          /></label>
+          <p id="privateHint" aria-live="polite"></p>
           <div class="row">
-            <label>Show Opensky</label><kbd id="shortcut"></kbd>
+            <label>Show Openly</label><kbd id="shortcut"></kbd>
           </div>
           <label class="row" for="pointerMode">
             Pointer tolerance
@@ -265,11 +280,11 @@
           </label>
           <p id="pointerHint">
             Choose Controller for stick drift. Larger movements still pause
-            Opensky. Changes apply immediately.
+            Openly. Changes apply immediately.
           </p>
           <div class="permission">
             <div>
-              <strong id="appVersion">Opensky</strong>
+              <strong id="appVersion">Openly</strong>
               <p id="updateStatus" aria-live="polite">Updates from GitHub</p>
             </div>
             <button type="button" id="checkUpdates">Check for Updates</button>
@@ -287,7 +302,7 @@
                 aria-describedby="controlHint"
             /></label>
             <p id="controlHint">
-              Opensky checks targets locally. This also sends active window
+              Openly checks targets locally. This also sends active window
               labels and positions with screen requests. Labels may include
               private text you can’t see.
             </p>
@@ -297,14 +312,14 @@
             id="preferences"
             dir="auto"
             maxlength="3000"
-            placeholder="How should Opensky work with you?"
+            placeholder="How should Openly work with you?"
             rows="3"
           ></textarea>
           <label class="row"
             >Slower mouse movement <input type="checkbox" id="slow"
           /></label>
           <p>
-            While working, Opensky moves to the tray. Use the shortcut to bring
+            While working, Openly moves to the tray. Use the shortcut to bring
             it back, or choose Stop from the tray.
           </p>
           <details>
@@ -328,5 +343,6 @@
     <script src="gateway-url.js"></script>
     <script src="setup.js"></script>
     <script src="setup-guide.js"></script>
+    <script src="privacy.js"></script>
   </body>
 </html>

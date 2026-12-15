@@ -13,3 +13,4 @@ dist/
 *.key
 coverage/
 preferences.json
+teach-e2e.txt

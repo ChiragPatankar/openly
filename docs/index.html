@@ -1,369 +1,363 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>
-      Opensky — Open-source Skydive alternative for Mac, Windows and Linux
-    </title>
-    <meta
-      name="description"
-      content="Opensky is an experimental open-source alternative to OpenAI Skydive. Use voice or text to click, type and scroll on macOS, Windows and Linux."
-    />
-    <link rel="canonical" href="https://saadkamal.github.io/opensky/" />
-    <meta name="theme-color" content="#091e52" />
-    <meta
-      property="og:title"
-      content="Opensky · An open-source alternative to OpenAI Skydive"
-    />
-    <meta
-      property="og:description"
-      content="Ask Opensky to point out a button, click it or type for you. Try it on macOS, Windows and Linux, and see how fast it responded in eight voice tests."
-    />
-    <meta property="og:url" content="https://saadkamal.github.io/opensky/" />
-    <meta property="og:type" content="website" />
-    <meta
-      property="og:image"
-      content="https://saadkamal.github.io/opensky/social.png"
-    />
-    <meta property="og:image:width" content="1280" />
-    <meta property="og:image:height" content="640" />
-    <meta
-      property="og:image:alt"
-      content="Opensky command bar above a blue mountain landscape"
-    />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta
-      name="twitter:image"
-      content="https://saadkamal.github.io/opensky/social.png"
-    />
-    <link rel="icon" href="icon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="site.css" />
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@graph": [
-          {
-            "@id": "https://saadkamal.github.io/opensky/#app",
-            "@type": "SoftwareApplication",
-            "name": "Opensky",
-            "url": "https://saadkamal.github.io/opensky/",
-            "description": "An independent, experimental open-source alternative to OpenAI Skydive for desktop control by voice or text.",
-            "applicationCategory": "UtilitiesApplication",
-            "operatingSystem": ["macOS", "Windows", "Linux"],
-            "author": {
-              "@type": "Person",
-              "name": "Saad Kamal",
-              "url": "https://github.com/saadkamal"
-            },
-            "license": "https://github.com/saadkamal/opensky/blob/main/LICENSE",
-            "isAccessibleForFree": true,
-            "offers": {
-              "@type": "Offer",
-              "price": "0",
-              "priceCurrency": "USD"
-            },
-            "image": "https://saadkamal.github.io/opensky/social.png",
-            "video": {
-              "@type": "VideoObject",
-              "name": "Opensky demo · Shopping by voice on Linux",
-              "description": "Opensky finds a pink Instax Mini 13 on JB Hi-Fi, opens the reviews and adds the camera to the cart. Edited for time.",
-              "thumbnailUrl": "https://saadkamal.github.io/opensky/demo/shopping.jpg",
-              "contentUrl": "https://saadkamal.github.io/opensky/demo/shopping.mp4",
-              "uploadDate": "2026-12-15",
-              "duration": "PT33S",
-              "inLanguage": "en"
-            },
-            "screenshot": "https://saadkamal.github.io/opensky/screenshots/command.png",
-            "downloadUrl": "https://github.com/saadkamal/opensky/releases/latest",
-            "releaseNotes": "https://github.com/saadkamal/opensky/releases",
-            "featureList": [
-              "Voice commands",
-              "Offline speech and vision with Ollama, MonstarX Studio and MiniCPM Live",
-              "Live screen sharing with Gemini Live",
-              "Local desktop commands",
-              "On-screen annotations"
-            ]
-          },
-          {
-            "@type": "VideoObject",
-            "name": "Opensky on Linux · From 2048 to a new wallpaper",
-            "description": "A narrated Linux desktop recording of Opensky using Chromium, LibreOffice Writer, Excalidraw and the Webb gallery. Edited for time.",
-            "uploadDate": "2026-12-15",
-            "duration": "PT3M40S",
-            "thumbnailUrl": "https://saadkamal.github.io/opensky/demo/stargazing.jpg",
-            "contentUrl": "https://saadkamal.github.io/opensky/demo/stargazing.mp4"
-          },
-          {
-            "@type": "SoftwareSourceCode",
-            "name": "Opensky desktop app",
-            "codeRepository": "https://github.com/saadkamal/opensky",
-            "programmingLanguage": "JavaScript",
-            "runtimePlatform": "Electron",
-            "license": "https://github.com/saadkamal/opensky/blob/main/LICENSE",
-            "targetProduct": {
-              "@id": "https://saadkamal.github.io/opensky/#app"
-            }
-          }
-        ]
-      }
-    </script>
-  </head>
-  <body>
-    <header>
-      <nav aria-label="Primary">
-        <a class="brand" href="./"
-          ><img width="32" height="32" src="icon.svg" alt="" />Opensky</a
-        >
-        <a class="wide" href="inside-opensky/">Blog</a>
-        <a class="wide" href="#latency">Latency</a>
-        <a class="wide" href="#questions">FAQ</a>
-        <a href="https://github.com/saadkamal/opensky">GitHub ↗</a>
-      </nav>
-      <div class="hero">
-        <div class="eyebrow">Experimental &nbsp; / &nbsp; MIT license</div>
-        <h1>
-          An open-source alternative<br />
-          to <a href="https://openai.com/index/meet-skydive/">OpenAI Skydive</a>
-        </h1>
-        <p>
-          “Scroll down.” &nbsp; “Point to the mute button.”<br />
-          Control your desktop by voice or text.
-        </p>
-        <div class="links">
-          <a
-            class="button"
-            href="https://github.com/saadkamal/opensky/releases/latest"
-            >Download Opensky <span aria-hidden="true">↓</span></a
-          >
-          <a href="#demo">Shopping · 0:33 ↓</a>
-          <a href="#stargazing">Desktop demo · 3:40 ↓</a>
-        </div>
-        <div class="platforms">
-          macOS &nbsp; · &nbsp; Windows &nbsp; · &nbsp; Linux
-        </div>
-        <img
-          class="bar"
-          src="screenshots/command.png"
-          width="960"
-          height="232"
-          alt="Opensky command bar with the request Find the next design review on my calendar"
-        />
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Openly</title>
+<meta name="claude:search" content="Landing page for Openly, a free, open-source desktop agent for Mac that learns a task by watching you once and replays it when you say its name, with a Private mode that keeps everything on your computer. Warm off-white page with teal and indigo accents, a mock desktop showing a skill replaying, feature sections, FAQ and download links. Similar to a startup product homepage.">
+<meta name="description" content="Show your Mac a task once, then just say its name. Openly runs on local models and its Private mode blocks every connection that would leave your computer. Free and open source.">
+<meta name="theme-color" content="#f8f7f3">
+<meta property="og:title" content="Openly: show it once, then just say its name">
+<meta property="og:description" content="A desktop agent that learns by watching you and keeps everything on your Mac.">
+<meta property="og:image" content="icon.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f8f7f3,#0e1114);--paper:light-dark(#ffffff,#161b20);--ink:light-dark(#15171c,#eef1f4);--soft:light-dark(#5b606b,#a3abb6);
+--line:light-dark(#e6e3dc,#262d35);--teal:light-dark(#0b8a9c,#35c9da);--indigo:light-dark(#4338ca,#8f89ff);--mint:light-dark(#e3f6f1,#0f2a27);--wash:light-dark(#eef1fb,#171a2e);
+--ok:light-dark(#0d7a52,#6fe0b0);--shadow:0 1px 0 light-dark(#0000000a,#0000), 0 24px 60px -28px light-dark(#1b2a4a40,#000c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+img,svg{max-width:100%}
+a{color:inherit}
+em{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-weight:400;letter-spacing:0}
+.band{padding-block:clamp(48px,7vw,104px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2,h3{margin:0;line-height:1.05;letter-spacing:-.02em;font-weight:600}
+h1{font-size:clamp(40px,6.4vw,76px)}
+h2{font-size:clamp(32px,4.2vw,52px)}
+h3{font-size:20px;line-height:1.25;letter-spacing:-.01em}
+h1 em,h2 em{color:var(--teal);font-size:1.08em}
+p{margin:0}
+.lede{color:var(--soft);font-size:clamp(17px,1.6vw,20px);max-width:36em}
+.label{font:500 13px/1.4 "JetBrains Mono",ui-monospace,monospace;color:var(--soft)}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;font-weight:600;text-decoration:none;border:1px solid var(--line);background:var(--paper);transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+.btn:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+.btn.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn svg{width:18px;height:18px;fill:currentColor}
+/* nav */
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid transparent}
+nav .wrap{display:flex;align-items:center;gap:28px;padding:14px max(5vw,16px)}
+nav .wrap{max-width:none}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;text-decoration:none;letter-spacing:-.01em}
+.brand img{width:30px;height:30px;border-radius:8px}
+nav .links{display:flex;gap:24px;margin-left:auto;font-size:15px;color:var(--soft)}
+nav .links a{text-decoration:none}nav .links a:hover{color:var(--ink)}
+nav .btn{min-height:40px;padding:0 16px;font-size:15px}
+@media(max-width:760px){nav .links{display:none}nav .btn{margin-left:auto}}
+/* hero */
+.hero{padding-top:clamp(32px,5vw,72px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(32px,5vw,64px);align-items:center}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 8px;border-radius:999px;background:var(--paper);border:1px solid var(--line);font-size:14px;color:var(--soft);margin-bottom:24px}
+.pill b{background:var(--mint);color:var(--ok);font-weight:600;border-radius:999px;padding:2px 10px}
+.hero h1{margin-bottom:22px}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;margin:32px 0 18px}
+.hero small{display:block;color:var(--soft);font-size:14px}
+@media(max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+/* desktop mockup */
+.desk{position:relative;border-radius:22px;padding:18px;background:linear-gradient(150deg,#2ee6a8 0%,#12a4b8 48%,#4338ca 100%);box-shadow:var(--shadow);overflow:hidden}
+.desk:before{content:"";position:absolute;inset:auto -10% -40% 30%;height:80%;background:radial-gradient(closest-side,#ffffff38,transparent);pointer-events:none}
+.bar{position:relative;z-index:2;margin:0 auto 16px;max-width:430px;display:flex;align-items:center;gap:12px;padding:10px 12px 10px 10px;border-radius:999px;background:#151a22f2;color:#eef1f4;box-shadow:0 10px 30px -10px #000a}
+.bar img{width:30px;height:30px;border-radius:9px}
+.bar .say{flex:1;font-size:15px}
+.bar .say i{font-style:normal;color:#8fdce6}
+.bar .meta{display:block;font-size:11px;color:#9aa3ae}
+.lock{display:inline-flex;align-items:center;gap:4px;padding:1px 7px;border-radius:7px;background:#16b77d26;color:#6fe0b0;font-weight:600;font-size:11px}
+.mic{width:36px;height:36px;border-radius:50%;background:#2f6ef3;display:grid;place-items:center;flex:none}
+.mic svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2}
+.win{position:relative;z-index:1;background:#fbfbfa;color:#1b1d22;border-radius:14px;overflow:hidden;box-shadow:0 20px 40px -20px #0009;height:clamp(250px,30vw,340px)}
+.chrome{display:flex;align-items:center;gap:7px;padding:10px 12px;border-bottom:1px solid #ecebe7;font-size:12px;color:#7a7f88}
+.chrome .tl{width:11px;height:11px;flex:none;border-radius:50%;background:#ff5f57}.chrome .tl+.tl{background:#febc2e}.chrome .tl+.tl+.tl{background:#28c840;margin-right:8px}
+.chrome .tb{margin-left:auto;display:flex;gap:6px;flex:none}
+.tbtn{flex:none;font-size:12px;padding:4px 10px;border-radius:7px;background:#f1f0ec;color:#30333a;position:relative;white-space:nowrap}
+.cols{display:grid;grid-template-columns:34% 1fr;height:calc(100% - 38px)}
+.side{background:#f4f3ef;padding:12px 10px;font-size:12px;color:#55595f;border-right:1px solid #ecebe7}
+.side div{padding:7px 9px;border-radius:7px;margin-bottom:3px;position:relative}
+.side .on{background:#e4e8fb;color:#2b2f8a;font-weight:600}
+.doc{padding:16px 18px;font-size:13px;color:#3a3e45}
+.doc h4{margin:0 0 8px;font-size:17px;color:#1b1d22}
+.doc p{margin:0 0 6px}
+.doc .ph{height:8px;border-radius:4px;background:#ecebe7;margin:10px 0}
+.mark{position:absolute;z-index:3;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#4338ca;color:#fff;font:600 13px/26px "Instrument Sans",sans-serif;text-align:center;box-shadow:0 0 0 4px #4338ca40,0 6px 14px -4px #0008}
+.tbtn .mark{left:auto;top:auto;right:-9px;bottom:-12px;margin:0;width:22px;height:22px;line-height:22px;font-size:12px}
+.mark.now{background:#0b8a9c;box-shadow:0 0 0 6px #35c9da55,0 6px 14px -4px #0008}
+.toast{position:absolute;z-index:3;right:16px;bottom:16px;max-width:min(250px,70%);padding:12px 14px;border-radius:14px;background:#151a22f2;color:#eef1f4;font-size:13px;line-height:1.45;box-shadow:0 14px 30px -12px #000b}
+.toast b{display:block;color:#8fdce6;font-weight:600;margin-bottom:2px}
+@media (prefers-reduced-motion:no-preference){
+.tb .tbtn+.tbtn .mark{animation:pop .5s both}.side .mark{animation:pop .5s .5s both}
+.mark.now{animation:pop .5s 1s both,ping 2s 1.6s infinite}
+@keyframes pop{from{transform:scale(.2);opacity:0}}
+@keyframes ping{50%{box-shadow:0 0 0 12px #35c9da22,0 6px 14px -4px #0008}}}
+/* facts */
+.facts{border-block:1px solid var(--line);background:var(--paper)}
+.facts .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.fact strong{display:block;font-size:clamp(34px,4vw,48px);line-height:1;letter-spacing:-.03em;font-weight:600;margin-bottom:8px}
+.fact strong em{color:var(--indigo)}
+.fact p{color:var(--soft);font-size:15px;max-width:22em}
+@media(max-width:700px){.facts .wrap{grid-template-columns:minmax(0,1fr)}}
+/* sections */
+.head{display:grid;gap:16px;max-width:760px;margin-bottom:clamp(32px,4vw,56px)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:24px;display:grid;gap:14px;align-content:start}
+.card p{color:var(--soft);font-size:16px}
+.mini{border-radius:14px;background:var(--wash);padding:14px;min-height:150px;display:grid;gap:8px;align-content:start;font-size:14px}
+.mini .row{display:flex;align-items:center;gap:10px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.mini .n{width:22px;height:22px;flex:none;border-radius:50%;background:var(--indigo);color:#fff;font-size:12px;font-weight:600;display:grid;place-items:center}
+.mini .thumb{width:28px;height:28px;flex:none;border-radius:6px;background:linear-gradient(135deg,#ffd166,#f4b740);border:1px solid #0001}
+.mini .thumb.g{background:linear-gradient(135deg,#7ee0c3,#2ebf91)}
+.mini .speak{align-self:start;background:#151a22;color:#eef1f4;border-radius:999px;padding:8px 14px;font-size:14px}
+.mini .speak i{font-style:normal;color:#8fdce6}
+.mini .muted{color:var(--soft);font-size:13px}
+@media(max-width:900px){.steps{grid-template-columns:minmax(0,1fr)}}
+/* private */
+.private{background:var(--wash)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:center}
+@media(max-width:900px){.split{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:var(--shadow)}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:16px;font-weight:600}
+.switch{width:46px;height:28px;border-radius:999px;background:var(--teal);position:relative;flex:none}
+.switch:after{content:"";position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:#fff}
+.blocked{margin:10px 0 18px;color:var(--ok);font-size:15px}
+.routes{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.routes li{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:var(--bg);font-size:15px}
+.routes li span{margin-left:auto;font-size:13px;font-weight:600;white-space:nowrap}
+.routes .no span{color:#c2410c}.routes .yes span{color:var(--ok)}
+.routes code{font:500 13px "JetBrains Mono",monospace;color:var(--soft)}
+.ticks{display:grid;gap:14px;margin:28px 0 0;padding:0;list-style:none}
+.ticks li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;color:var(--soft)}
+.ticks li b{color:var(--ink);font-weight:600}
+.ticks svg{width:22px;height:22px;fill:none;stroke:var(--teal);stroke-width:2.2;margin-top:2px}
+/* say */
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{padding:10px 16px;border-radius:999px;background:var(--paper);border:1px solid var(--line);font-size:15px}
+.chip.t{border-color:var(--teal);color:var(--teal);font-weight:600}
+.legend{margin-top:16px;color:var(--soft);font-size:14px}
+/* safety */
+.safety{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.safety .card h3{font-size:18px}
+@media(max-width:1000px){.safety{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.safety{grid-template-columns:minmax(0,1fr)}}
+/* faq */
+.faq{max-width:820px}
+details{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;padding:22px 40px 22px 0;font-size:19px;font-weight:600;position:relative}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";position:absolute;right:4px;top:16px;font-size:28px;font-weight:400;color:var(--soft);transition:transform .2s}
+details[open] summary:after{transform:rotate(45deg)}
+details p{padding:0 0 22px;color:var(--soft);max-width:62ch}
+/* cta + footer */
+.final{background:var(--ink);color:var(--bg);text-align:center}
+.final h2 em{color:#35c9da}
+.final .lede{margin:18px auto 0;color:color-mix(in srgb,var(--bg) 70%,transparent)}
+.final .ctas{justify-content:center}
+.final .btn{background:transparent;color:var(--bg);border-color:color-mix(in srgb,var(--bg) 30%,transparent)}
+.final .btn.main{background:var(--bg);color:var(--ink);border-color:var(--bg)}
+footer{padding:32px max(5vw,16px);color:var(--soft);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center}
+footer .wrap a{text-decoration:none}footer .wrap a:hover{color:var(--ink)}
+footer .credit{margin-left:auto}
+@media(max-width:700px){footer .credit{margin-left:0;flex-basis:100%}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="icon.svg" alt="">Openly</a>
+    <div class="links">
+      <a href="#how">How it works</a>
+      <a href="#private">Private mode</a>
+      <a href="#faq">FAQ</a>
+      <a href="https://github.com/ChiragPatankar/openly">GitHub</a>
+    </div>
+    <a class="btn main" href="https://github.com/ChiragPatankar/openly/releases/latest">Download beta</a>
+  </div>
+</nav>
+
+<header class="band hero" id="top">
+  <div class="wrap">
+    <div>
+      <span class="pill"><b>Beta</b> Free and open source · macOS</span>
+      <h1>Show it once.<br><em>Then just say its name.</em></h1>
+      <p class="lede">Openly is a desktop agent that learns a task by watching you do it, then runs it again when you ask. It works with models on your own Mac, and Private mode makes sure nothing leaves it.</p>
+      <div class="ctas">
+        <a class="btn main" href="https://github.com/ChiragPatankar/openly/releases/latest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.6c0-2.3 1.9-3.4 2-3.5a4.3 4.3 0 0 0-3.4-1.8c-1.4-.2-2.8.8-3.5.8s-1.8-.8-3-.8a4.5 4.5 0 0 0-3.8 2.3c-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7 2-1.1 2.8-2.3a9.6 9.6 0 0 0 1.3-2.6 4 4 0 0 1-2.5-3.7ZM14.2 5.8A4 4 0 0 0 15.1 3a4.1 4.1 0 0 0-2.7 1.4 3.8 3.8 0 0 0-1 2.7 3.4 3.4 0 0 0 2.8-1.3Z"/></svg>Download for Mac</a>
+        <a class="btn" href="#how">See how it works</a>
       </div>
-    </header>
-    <main>
-      <section id="demo">
-        <div class="eyebrow">Opensky demo · 33 seconds</div>
-        <h2>Shopping by voice</h2>
-        <p>
-          I asked Opensky to find a pink Instax Mini 13 at JB Hi-Fi, open the
-          reviews and add one to my cart. I stopped before checkout.
-        </p>
-        <video
-          controls
-          playsinline
-          preload="none"
-          width="1440"
-          height="810"
-          poster="demo/shopping.jpg"
-          aria-label="Shopping by voice with Opensky on Linux"
-        >
-          <source src="demo/shopping.mp4" type="video/mp4" />
-          <track
-            kind="captions"
-            srclang="en"
-            label="English"
-            src="demo/shopping.vtt"
-            default
-          />
-          <a href="demo/shopping.mp4">Watch the demo as an MP4</a>
-        </video>
-        <p>
-          I recorded this on Linux with ChatGPT and GPT-6.3 Astra in Fast mode.
-          The run took 73 seconds. I trimmed the pauses and added a generated
-          voiceover and music.
-        </p>
-        <a href="demo/shopping.mp4" download>Download MP4</a> ·
-        <a href="#latency">See latency tests ↓</a>
-      </section>
-      <section id="stargazing">
-        <div class="eyebrow">Opensky on Linux · 3 min 40 s</div>
-        <h2>From 2048 to a new wallpaper</h2>
-        <p>
-          “Hey Opensky, can you open Chrome?” I play a few moves and hand over
-          the game. Then I ask Opensky to put the board beside a poem, plan a
-          night under the stars and find a new wallpaper.
-        </p>
-        <video
-          controls
-          playsinline
-          preload="none"
-          width="1440"
-          height="810"
-          poster="demo/stargazing.jpg"
-          aria-label="Opensky plays 2048, formats a document, arranges notes and changes the wallpaper on Linux"
-        >
-          <source src="demo/stargazing.mp4" type="video/mp4" />
-          <track
-            kind="captions"
-            srclang="en"
-            label="English"
-            src="demo/stargazing.vtt"
-            default
-          />
-          <a href="demo/stargazing.mp4">Watch the desktop demo as an MP4</a>
-        </video>
-        <p class="chapters">
-          <a href="demo/stargazing.mp4#t=0">0:00 · 2048</a> ·
-          <a href="demo/stargazing.mp4#t=34">0:34 · Writer</a> ·
-          <a href="demo/stargazing.mp4#t=89">1:29 · Excalidraw</a> ·
-          <a href="demo/stargazing.mp4#t=149">2:29 · Wallpaper</a>
-        </p>
-        <a href="demo/stargazing.mp4" download>Download MP4</a> ·
-        <a href="demo/stargazing.vtt" download>English captions</a>
-        <p id="recording">
-          I recorded Opensky using ChatGPT and GPT-6.3 Astra on an isolated
-          Linux desktop. I combined several takes, trimmed waits and added
-          zooms, a crop outline, an ElevenLabs voiceover and music. I specified
-          the game site in the recording preferences and named the Webb site in
-          the spoken request. The narration is edited. For response times, see
-          the <a href="#latency">measurements below</a>.
-        </p>
-        <p>
-          <small
-            >Wallpaper and video cover ·
-            <a href="https://esawebb.org/images/weic2218a/"
-              >Pillars of Creation (MIRI Image)</a
-            >
-            · NASA, ESA, CSA, STScI, J. DePasquale (STScI), A. Pagan (STScI).
-            Cropped to fit the desktop.
-            <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a
-            >.</small
-          >
-        </p>
-      </section>
-      <section id="latency">
-        <div class="eyebrow">Latency tests</div>
-        <h2>How fast does Opensky respond?</h2>
-        <p>
-          I measured <strong>266 ms</strong> from the end of “scroll down” to
-          the first changed pixels in an offscreen test window on my Mac.
-          Whisper started during the pause. ChatGPT was connected, and the
-          scroll ran entirely on my computer.
-          <a href="https://github.com/saadkamal/opensky/blob/main/docs/fast-voice.md">See the setup and reproduce the test</a>.
-        </p>
-        <p>
-          I asked Gemini Live to label the color of a simulated desktop. Halfway
-          through the voice clip, I switched the screen from blue to red. I ran
-          the test four times per model. All eight answers were red.
-        </p>
-        <figure>
-          <figcaption>
-            Median time from the end of speech to the first action request
-          </figcaption>
-          <div class="measure">
-            <span>Gemini 4 Live · Google AI Studio</span><strong>1.31 s</strong>
+      <small>Apple silicon · Runs with Ollama and Whisper · No account</small>
+    </div>
+
+    <figure class="desk" aria-label="Openly replaying a skill called weekly report in a notes app" style="margin:0">
+      <div class="bar">
+        <img src="icon.svg" alt="">
+        <div class="say">“do <i>weekly report</i>”<span class="meta">Ollama · qwen3-vl · <span class="lock">🔒&#xFE0E; Private</span></span></div>
+        <div class="mic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>
+      </div>
+      <div class="win">
+        <div class="chrome"><i class="tl"></i><i class="tl"></i><i class="tl"></i>Notes<div class="tb"><span class="tbtn">Share<span class="mark now">3</span></span><span class="tbtn">New note<span class="mark">1</span></span></div></div>
+        <div class="cols">
+          <div class="side"><div>All notes</div><div class="on">Reports<span class="mark" style="left:82%">2</span></div><div>Ideas</div><div>Meetings</div></div>
+          <div class="doc">
+            <h4>Weekly report</h4>
+            <p>Shipped: Teach it once, Private mode.</p>
+            <p>Next: share skills, smart waits.</p>
+            <div class="ph" style="width:86%"></div><div class="ph" style="width:64%"></div><div class="ph" style="width:74%"></div>
           </div>
-          <div class="track"><div style="width: 81.94%"></div></div>
-          <div class="measure">
-            <span>Gemini 3.8 Live · OpenRouter</span><strong>1.16 s</strong>
-          </div>
-          <div class="track"><div style="width: 72.48%"></div></div>
-        </figure>
-        <p>
-          I timed real API calls with computer-generated speech. The clock
-          stopped when Opensky had a valid action ready, before any click or
-          keystroke. I timed setup separately. The median was 0.83 seconds on
-          Google and 3.47 seconds on OpenRouter.
-          <a href="https://openai.com/index/meet-skydive/"
-            >OpenAI’s Skydive test</a
-          >
-          measures the time from a change on screen to a click, so the results
-          aren’t directly comparable.
-        </p>
-        <p>
-          I also tested local speech and five vision models. In
-          <a href="inside-opensky/">Where the milliseconds go in Opensky</a>,
-          you can see how a command travels through the app and inspect every
-          point the models returned.
-        </p>
-        <a
-          class="more"
-          href="https://github.com/saadkamal/opensky/blob/main/docs/latency.md"
-          >See all eight runs and try the test yourself →</a
-        >
-      </section>
-      <section id="questions">
-        <div class="eyebrow">Using Opensky</div>
-        <h2>Before you download</h2>
-        <h3>
-          Is this an open-source version of
-          <a href="https://learn.chatgpt.com/docs/features/skydive">Skydive</a>?
-        </h3>
-        <p>
-          Opensky is an independent alternative. I saw
-          <a href="https://openai.com/index/meet-skydive/"
-            >OpenAI’s Skydive demo</a
-          >
-          and wanted to see how close I could get using public APIs. I built
-          Opensky with
-          <a href="https://developers.openai.com/api/docs/models/gpt-6.3-astra"
-            >GPT-6.3 Astra</a
-          >
-          in Codex. You can
-          <a href="https://github.com/saadkamal/opensky"
-            >read and fork the code</a
-          >
-          under the MIT license.
-        </p>
-        <h3>Can it see my screen while it works?</h3>
-        <p>
-          Yes. With Gemini Live, Opensky streams your microphone and changes on
-          your primary screen, even while you’re quiet.
-          <a
-            href="https://aistudio.google.com/docs/live-api/capabilities#sending-video"
-            >Google accepts up to one video frame per second</a
-          >, so it can miss quick changes. Watch what Opensky does and use
-          <strong>Stop</strong> in the bar or tray to end sharing.
-          <a href="https://github.com/saadkamal/opensky/blob/main/SECURITY.md"
-            >See what each provider receives</a
-          >.
-        </p>
-        <h3>Will it run on my computer?</h3>
-        <p>
-          You can download builds for Apple Silicon Macs, Windows x64 and Linux
-          x64. We signed the Mac and Windows downloads. Apple notarized the Mac
-          app and disk image. On Linux, use X11 or try experimental Hyprland
-          support with one active display on
-          <a href="https://github.com/saadkamal/opensky/blob/main/docs/linux.md"
-            >Omarchy</a
-          >.
-        </p>
-        <h3>Do I need an API key?</h3>
-        <p>
-          No. Choose <strong>Skip for now</strong> and type
-          <code>label Hello</code>
-          to try a local command. You can also
-          <a href="https://github.com/saadkamal/opensky/blob/main/docs/local.md"
-            >run locally with Ollama, MonstarX Studio or MiniCPM Live</a
-          >
-          or sign in through Codex and use your ChatGPT allowance. If you use a
-          Google, OpenAI, OpenRouter or Vercel AI Gateway key, your provider
-          bills you for usage. Vercel AI Gateway currently requires a
-          <a href="https://github.com/saadkamal/opensky#build-from-source"
-            >build from source</a
-          >.
-          <a href="https://github.com/saadkamal/opensky/blob/main/docs/costs.md"
-            >See estimated costs for one, five and eight hours</a
-          >.
-        </p>
-      </section>
-    </main>
-    <footer>
-      <a class="brand" href="./"
-        ><img src="icon.svg" width="26" height="26" alt="" />Opensky</a
-      ><a href="https://github.com/saadkamal/opensky#download">Installation</a
-      ><a href="https://github.com/saadkamal/opensky">GitHub ↗</a>
-    </footer>
-  </body>
+        </div>
+      </div>
+      <div class="toast"><b>weekly report · 3 of 4</b>Found “Share” by name. Clicking…</div>
+    </figure>
+  </div>
+</header>
+
+<section class="facts band" aria-label="Openly in numbers" style="padding-block:clamp(28px,4vw,48px)">
+  <div class="wrap">
+    <div class="fact"><strong>~80 <em>ms</em></strong><p>to find a recorded button again by its picture, even after it moves.</p></div>
+    <div class="fact"><strong>5 <em>routes</em></strong><p>out of your Mac closed in Private mode: model APIs, sockets, updates, web views, Electron’s network.</p></div>
+    <div class="fact"><strong>0 <em>keystrokes</em></strong><p>recorded while it watches. You fill in any typing yourself when you review.</p></div>
+  </div>
+</section>
+
+<section class="band" id="how">
+  <div class="wrap">
+    <div class="head">
+      <span class="label">Teach it once</span>
+      <h2>You do it the way you always do. <em>Openly remembers.</em></h2>
+      <p class="lede">No scripts, no flowcharts. Show it a task once and give it a name.</p>
+    </div>
+    <div class="steps">
+      <article class="card">
+        <div class="mini">
+          <span class="speak">“<i>watch me</i>”</span>
+          <div class="row"><span class="n">1</span>Click “New note”</div>
+          <div class="row"><span class="n">2</span>Click “Reports”</div>
+          <span class="muted">A numbered marker appears at each click.</span>
+        </div>
+        <h3>Say “watch me”</h3>
+        <p>Do the task as usual. For every click, Openly notes the button’s name, a small picture of it and which app was in front.</p>
+      </article>
+      <article class="card">
+        <div class="mini">
+          <div class="row"><span class="thumb"></span>Click “New note” in Notes</div>
+          <div class="row"><span class="thumb g"></span>Type “Weekly report”</div>
+          <div class="row"><span class="thumb"></span>Click “Share”</div>
+          <span class="muted">Name: weekly report</span>
+        </div>
+        <h3>Review and name it</h3>
+        <p>Say “done”. Delete or reorder steps, add the text it should type, and name the skill.</p>
+      </article>
+      <article class="card">
+        <div class="mini">
+          <span class="speak">“do <i>weekly report</i>”</span>
+          <div class="row"><span class="n">✓</span>Found by name</div>
+          <div class="row"><span class="n">✓</span>Found by picture</div>
+          <span class="muted">Can’t find one? It stops and tells you.</span>
+        </div>
+        <h3>Say its name</h3>
+        <p>Openly finds each button by its accessibility name or its picture, so moved windows and new layouts don’t break it.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="band private" id="private">
+  <div class="wrap split">
+    <div>
+      <span class="label">Private mode · on by default</span>
+      <h2 style="margin-top:14px">Nothing leaves your Mac. <em>Enforced, not promised.</em></h2>
+      <p class="lede" style="margin-top:18px">Openly runs on local models: Ollama sees the screen, Whisper hears your voice. With Private mode on, any connection that would leave your computer is refused before a single byte goes out.</p>
+      <ul class="ticks">
+        <li><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg><span><b>Only this computer.</b> Loopback addresses and local files pass. Lookalikes such as 127.0.0.1.evil.com don’t.</span></li>
+        <li><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg><span><b>Every route.</b> Web requests, WebSockets, update checks and anything the app’s windows try to load.</span></li>
+        <li><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg><span><b>Proof you can see.</b> Settings list every connection it blocked.</span></li>
+      </ul>
+    </div>
+    <div class="panel" aria-label="Private mode settings example">
+      <div class="toggle">Private mode · nothing leaves this computer<span class="switch" aria-hidden="true"></span></div>
+      <p class="blocked">Blocked 4 outside connections: api.openai.com, github.com, generativelanguage.googleapis.com, example.com. Nothing left this computer.</p>
+      <ul class="routes">
+        <li class="no">Model API<code>api.openai.com</code><span>Blocked</span></li>
+        <li class="no">Update check<code>github.com</code><span>Blocked</span></li>
+        <li class="no">Live socket<code>wss://…googleapis.com</code><span>Blocked</span></li>
+        <li class="yes">Vision model<code>127.0.0.1:11434</code><span>Allowed</span></li>
+        <li class="yes">Voice<code>127.0.0.1:8178</code><span>Allowed</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="say">
+  <div class="wrap">
+    <div class="head">
+      <span class="label">Voice or text</span>
+      <h2>Just say it. <em>Or type it.</em></h2>
+      <p class="lede">Press Ctrl + Space anywhere. Built-in commands run instantly without a model. Questions about your screen go to the model on your Mac.</p>
+    </div>
+    <div class="chips">
+      <span class="chip t">watch me</span><span class="chip t">done</span><span class="chip t">do weekly report</span><span class="chip t">list my skills</span>
+      <span class="chip">scroll down</span><span class="chip">open calculator</span><span class="chip">press primary+t</span><span class="chip">point to the Save button</span><span class="chip">a little more</span><span class="chip">what does this error mean?</span>
+    </div>
+    <p class="legend">Teal: Teach it once. Grey: built-in commands and questions.</p>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <div class="head">
+      <span class="label">Safety</span>
+      <h2>It never clicks <em>blindly.</em></h2>
+    </div>
+    <div class="safety">
+      <article class="card"><h3>Stops when unsure</h3><p>If a button can’t be found by name or picture, the replay pauses and says which step.</p></article>
+      <article class="card"><h3>You can take over</h3><p>Move the mouse, type, or press Esc and it stops at once.</p></article>
+      <article class="card"><h3>Ignores stray words</h3><p>While it watches, every command except “done” is ignored.</p></article>
+      <article class="card"><h3>Asks first</h3><p>Each replay asks before it starts and lists every step it will take.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="faq" style="padding-top:0">
+  <div class="wrap faq">
+    <div class="head">
+      <span class="label">FAQ</span>
+      <h2>Questions, <em>answered.</em></h2>
+    </div>
+    <details><summary>Is Openly free?</summary><p>Yes. It’s open source under the MIT license. The models it uses, Ollama and whisper.cpp, are free and run on your Mac.</p></details>
+    <details><summary>Does it record what I type?</summary><p>No. While watching, Openly only notices that you typed something. In the review it asks what that step should type, and you write it.</p></details>
+    <details><summary>Which Macs does it run on?</summary><p>It’s built and tested on Macs with Apple silicon. A 16 GB Mac runs the recommended vision model comfortably. Windows support is partial and Teach it once isn’t on Linux yet.</p></details>
+    <details><summary>Can I use a cloud model instead?</summary><p>Yes. Turn Private mode off in Settings → Preferences and choose a provider such as OpenAI, Gemini, OpenRouter or any OpenAI-compatible API.</p></details>
+    <details><summary>Why does macOS ask for so many permissions?</summary><p>Screen Recording lets it see what’s on screen, Accessibility lets it click and type and read button names, and the microphone is for voice. Everything stays on your Mac in Private mode.</p></details>
+    <details><summary>What is Openly built on?</summary><p>Openly is built on Opensky by Saad Kamal and contributors (MIT). Opensky provides the desktop control, voice pipeline and local model support. Openly adds Teach it once, Private mode and local-first defaults.</p></details>
+  </div>
+</section>
+
+<section class="band final">
+  <div class="wrap">
+    <h2>Your Mac, <em>taught once.</em></h2>
+    <p class="lede">Free, open source and private by default. Try the beta tonight.</p>
+    <div class="ctas">
+      <a class="btn main" href="https://github.com/ChiragPatankar/openly/releases/latest">Download for Mac</a>
+      <a class="btn" href="https://github.com/ChiragPatankar/openly">Star on GitHub</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="icon.svg" alt="">Openly</a>
+    <a href="https://github.com/ChiragPatankar/openly">GitHub</a>
+    <a href="https://github.com/ChiragPatankar/openly/blob/main/docs/local.md">Local setup</a>
+    <a href="https://github.com/ChiragPatankar/openly/blob/main/LICENSE">MIT license</a>
+    <span class="credit">Built on <a href="https://github.com/saadkamal/opensky" style="text-decoration:underline">Opensky</a> by Saad Kamal and contributors.</span>
+  </div>
+</footer>
+
+</body>
 </html>

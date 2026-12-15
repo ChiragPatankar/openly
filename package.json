@@ -1,20 +1,23 @@
 {
-  "name": "opensky",
-  "productName": "Opensky",
+  "name": "openly",
+  "productName": "Openly",
   "version": "0.7.0",
   "private": true,
-  "description": "Control your desktop by voice or text",
-  "author": "Saad Kamal and Opensky contributors",
+  "description": "Teach your computer a task once, then say its name. Local and private.",
+  "author": "ChiragPatankar, based on Opensky by Saad Kamal and contributors",
   "main": "app/main.js",
   "scripts": {
     "start": "node scripts/start.js",
+    "start:mac": "bash scripts/start-mac.sh",
     "test": "node --test",
     "pack": "electron-builder --dir",
     "dist": "electron-builder",
     "smoke": "node scripts/start.js scripts/smoke.js",
+    "test:private": "node scripts/start.js scripts/private-e2e.js",
+    "test:teach": "open -n -W -a \"$PWD/node_modules/electron/dist/Electron.app\" --env TEACH_E2E_OUT=\"$PWD/teach-e2e.txt\" --args \"$PWD/scripts/teach-e2e.js\"; cat teach-e2e.txt",
     "check": "prettier --check app scripts test package.json && node --test",
     "audit:deps": "node scripts/check-dependencies.js && npm audit --include=dev --include=optional --include=peer --audit-level=moderate && npm audit signatures",
-    "dist:linux": "electron-builder --linux AppImage --x64 --publish never --config.appImage.artifactName='Opensky-${version}-linux-x64.${ext}' && electron-builder --linux tar.gz --x64 --publish never",
+    "dist:linux": "electron-builder --linux AppImage --x64 --publish never --config.appImage.artifactName='Openly-${version}-linux-x64.${ext}' && electron-builder --linux tar.gz --x64 --publish never",
     "test:chatgpt": "node scripts/start.js scripts/check-chatgpt.js",
     "test:gemini": "node scripts/check-gemini.js",
     "test:local": "node scripts/start.js scripts/check-local.js",
@@ -28,7 +31,7 @@
     "costs": "node scripts/costs.js"
   },
   "build": {
-    "appId": "app.opensky.desktop",
+    "appId": "app.openly.desktop",
     "files": [
       "app/**",
       "assets/**",
@@ -37,10 +40,7 @@
     "npmRebuild": false,
     "publish": {
       "provider": "generic",
-      "url": "https://github.com/saadkamal/opensky/releases/latest/download/",
-      "publisherName": [
-        "Monstar Lab Pte Ltd"
-      ]
+      "url": "https://github.com/ChiragPatankar/openly/releases/latest/download/"
     },
     "mac": {
       "target": [
@@ -54,7 +54,7 @@
         "\\.(pak|bin|dat|car|asar|icns)$"
       ],
       "extendInfo": {
-        "NSMicrophoneUsageDescription": "Opensky listens while voice control is active."
+        "NSMicrophoneUsageDescription": "Openly listens while voice control is active."
       },
       "files": [
         "app/**",
@@ -85,7 +85,7 @@
         "tar.gz"
       ],
       "category": "Utility",
-      "executableName": "opensky",
+      "executableName": "openly",
       "files": [
         "app/**",
         "assets/**",
@@ -94,11 +94,11 @@
         "!node_modules/@koromix/**"
       ],
       "extraResources": [
-        "packaging/omarchy/opensky.lua",
+        "packaging/omarchy/openly.lua",
         "assets/icon.png"
       ]
     },
-    "artifactName": "Opensky-${version}-${os}-${arch}.${ext}",
+    "artifactName": "Openly-${version}-${os}-${arch}.${ext}",
     "extraResources": [
       "LICENSE"
     ],
@@ -110,7 +110,7 @@
       "oneClick": true,
       "perMachine": false,
       "packElevateHelper": false,
-      "artifactName": "Opensky-${version}-win-${arch}-Setup.exe"
+      "artifactName": "Openly-${version}-win-${arch}-Setup.exe"
     }
   },
   "devDependencies": {
@@ -131,11 +131,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/saadkamal/opensky.git"
+    "url": "git+https://github.com/ChiragPatankar/openly.git"
   },
-  "homepage": "https://github.com/saadkamal/opensky",
+  "homepage": "https://github.com/ChiragPatankar/openly",
   "bugs": {
-    "url": "https://github.com/saadkamal/opensky/issues"
+    "url": "https://github.com/ChiragPatankar/openly/issues"
   },
   "engines": {
     "node": ">=22.13.0"
