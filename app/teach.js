@@ -62,13 +62,85 @@ function intent(input, { teaching = false, skills = [] } = {}) {
   }
   const run = /^(?:do|run|play|repeat|start) (.+)$/.exec(text);
   const skill = find(skills, run ? run[1] : text);
-  if (skill) return { kind: "run", skill };
+  if (skill && !blanks(skill.name).length)
+    return { kind: "run", skill, values: {} };
+  const filled = fillIn(skills, input);
+  if (filled) return { kind: "run", ...filled };
   return null;
 }
 function find(skills, name) {
   const key = skillKey(name);
   if (!key) return null;
   return skills.find((s) => skillKey(s.name) === key) || null;
+}
+
+// --- Blanks: "send report to {person}" ----------------------------------------
+
+const blankPattern = /\{([^{}]{1,30})\}/g;
+const blankName = /^[\p{L}][\p{L}\p{N} _-]{0,29}$/u;
+const norm = (blank) => blank.trim().toLowerCase().replace(/\s+/g, " ");
+// The blanks in a text, in order, without repeats: "{person}" → ["person"].
+function blanks(text) {
+  return [
+    ...new Set(
+      [...String(text ?? "").matchAll(blankPattern)].map((m) => norm(m[1])),
+    ),
+  ];
+}
+// Put said values into a text. Unknown blanks stay as they are.
+function fill(text, values = {}) {
+  return String(text).replace(blankPattern, (whole, blank) =>
+    Object.hasOwn(values, norm(blank)) ? values[norm(blank)] : whole,
+  );
+}
+// A command as said, with its capitals kept (they matter when typing a
+// name), minus the wake word, polite words and the final punctuation.
+function said(input) {
+  return String(input)
+    .trim()
+    .replace(/[“”"]/g, "")
+    .replace(/[.!?]+$/, "")
+    .trim()
+    .replace(/\s+/g, " ")
+    .replace(/^(?:hey,? )?(?:openly,? )?/i, "")
+    .replace(/^(?:can you |could you |please,? )/i, "")
+    .replace(/,? please$/i, "");
+}
+const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+// "do send report to Alex" against skills named with blanks. A skill with
+// blanks always needs "do" or "run" in front, so it can't swallow ordinary
+// commands. Returns { skill, values } or null.
+function fillIn(skills, input) {
+  const text = said(input);
+  if (!/^(?:do|run|play|repeat|start)\s/i.test(text)) return null;
+  for (const skill of skills) {
+    const names = blanks(skill.name);
+    if (!names.length) continue;
+    const order = [];
+    const source = skill.name
+      .trim()
+      .split(/\s+/)
+      .map((token) => {
+        const blank = /^\{([^{}]{1,30})\}$/.exec(token);
+        if (!blank) return escape(token);
+        order.push(norm(blank[1]));
+        return "(.+?)";
+      })
+      .join("\\s+");
+    const match = new RegExp(
+      "^(?:do|run|play|repeat|start)\\s+(?:the\\s+|my\\s+)?" +
+        source +
+        "(?:\\s+(?:skill|task|routine))?$",
+      "iu",
+    ).exec(text);
+    if (!match) continue;
+    const values = {};
+    order.forEach((blank, i) => {
+      values[blank] = match[i + 1].trim().replace(/[,;:]+$/, "");
+    });
+    if (Object.values(values).every(Boolean)) return { skill, values };
+  }
+  return null;
 }
 
 // --- Click detection from polled button state --------------------------------
@@ -349,7 +421,7 @@ function validateStep(step) {
   return s;
 }
 function validateSkill(skill) {
-  const name = cleanText(skill?.name, maxName)?.trim();
+  const name = cleanText(skill?.name, maxName)?.trim().replace(/\s+/g, " ");
   if (!name || !skillKey(name)) throw Error("Give the skill a name.");
   if (/^(?:done|cancel|stop|watch me|teach)/i.test(name))
     throw Error("That name is reserved. Pick another one.");
@@ -357,11 +429,41 @@ function validateSkill(skill) {
     throw Error("A skill needs at least one step.");
   if (skill.steps.length > maxSteps)
     throw Error("A skill can have up to " + maxSteps + " steps.");
+  // Blanks: whole words in the name, simple names, at most five, and every
+  // blank a step uses must be in the name, so you can always say its value.
+  const named = blanks(name);
+  if (named.length > 5) throw Error("A skill can have up to 5 blanks.");
+  for (const token of name.split(" "))
+    if (/[{}]/.test(token) && !/^\{[^{}]{1,30}\}$/.test(token))
+      throw Error(
+        "Put each blank in the name on its own, like “send report to {person}”.",
+      );
+  for (const blank of named)
+    if (!blankName.test(blank))
+      throw Error("Name blanks with plain words, like {person} or {day}.");
+  if (named.length && !name.split(" ").some((t) => !/^\{.*\}$/.test(t)))
+    throw Error("A skill name needs at least one word besides its blanks.");
+  const steps = skill.steps.map(validateStep);
+  steps.forEach((step, i) => {
+    if (step.action === "press" && blanks(step.text).length)
+      throw Error(
+        "Blanks work in typing steps, not in keys (step " + (i + 1) + ").",
+      );
+    for (const blank of step.action === "type" ? blanks(step.text) : [])
+      if (!named.includes(blank))
+        throw Error(
+          "Add {" +
+            blank +
+            "} to the skill name so you can say it, or remove it from step " +
+            (i + 1) +
+            ".",
+        );
+  });
   return {
     version: 1,
     name,
     created: Number.isFinite(skill.created) ? skill.created : Date.now(),
-    steps: skill.steps.map(validateStep),
+    steps,
   };
 }
 function fileName(name) {
@@ -437,6 +539,8 @@ function describe(step) {
 }
 
 module.exports = {
+  blanks,
+  fill,
   similar,
   intent,
   skillKey,

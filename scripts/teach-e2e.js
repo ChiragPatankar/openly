@@ -60,9 +60,11 @@ body{margin:0;font:16px -apple-system;background:#f5f7fb;color:#123}
 button{font:inherit;padding:14px 26px;border-radius:10px;border:2px solid #345}
 #alpha{background:#ffd166}#bravo{background:#06d6a0}
 #log{position:absolute;bottom:20px;left:40px}
+#box{position:absolute;top:130px;left:40px;width:240px;font:inherit;padding:8px}
 </style></head><body>
 <div id="row"><button id="alpha">Alpha</button><button id="bravo">Bravo</button></div>
 <div id="log"></div>
+<input id="box" aria-label="Message">
 <script>window.clicks=[];for(const b of document.querySelectorAll("button"))
 b.onclick=()=>{clicks.push(b.id);log.textContent=clicks.join(" ")};</script>
 </body></html>`;
@@ -138,6 +140,7 @@ app
     log("2. Click Alpha, then Bravo");
     await userClick("alpha");
     await userClick("bravo");
+    await userClick("box");
     const taught = await js("clicks.join(' ')");
     log("   test window saw:", taught);
     log("   status:", await status());
@@ -170,7 +173,13 @@ app
     );
     log("   pictures recorded:", thumbs);
     await review.webContents.executeJavaScript(
-      '$("name").value="test skill"; $("name").oninput(); $("save").click()',
+      `document.querySelector("[data-add=type]").click();
+      const t = [...document.querySelectorAll("#steps textarea")].pop();
+      t.value = "Hi {person}";
+      t.dispatchEvent(new Event("input"));
+      $("name").value = "test skill for {person}";
+      $("name").oninput();
+      $("save").click();`,
     );
     await until(() => review.isDestroyed(), "review to close after save");
     const files = fs.readdirSync(path.join(dir, "skills"));
@@ -192,7 +201,7 @@ app
 
     log("4. Move the buttons and swap their order");
     await js(
-      `clicks.length=0;log.textContent="";row.style.top="170px";row.style.left="200px";row.style.flexDirection="row-reverse"`,
+      `clicks.length=0;log.textContent="";box.value="";row.style.top="170px";row.style.left="200px";row.style.flexDirection="row-reverse"`,
     );
     play.focus();
     await wait(700);
@@ -205,7 +214,7 @@ app
       const size = image.getSize();
       if (process.env.TEACH_E2E_FRAME)
         fs.writeFileSync(process.env.TEACH_E2E_FRAME, image.toPNG());
-      for (const [i, s] of saved.steps.entries()) {
+      for (const [i, s] of saved.steps.slice(0, 2).entries()) {
         const patch = nativeImage.createFromDataURL(s.patch.data);
         const found = findPatch(
           { data: image.toBitmap(), ...size },
@@ -239,7 +248,7 @@ app
 
     log("5. Say “do test skill”");
     const replayStart = performance.now();
-    command("do test skill");
+    command("do test skill for Alex");
     await until(
       async () =>
         /Done · test skill|Paused|couldn|Cancelled/.test(await status()),
@@ -250,8 +259,10 @@ app
     log("   status:", await status());
     const replayed = await js("clicks.join(' ')");
     log("   test window saw:", replayed);
-    const ok = replayed === "alpha bravo";
-    log(ok ? "PASS" : "FAIL replay clicked: " + replayed);
+    const typed = await js("box.value");
+    log("   text box has:", JSON.stringify(typed));
+    const ok = replayed === "alpha bravo" && typed === "Hi Alex";
+    log(ok ? "PASS" : "FAIL replay clicked: " + replayed + ", typed: " + typed);
     done(ok ? 0 : 1);
   })
   .catch((e) => {

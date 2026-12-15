@@ -200,3 +200,51 @@ test("findPatch tells apart buttons that differ only in color", () => {
   // A flat yellow patch fits anywhere inside the yellow button (220–300).
   assert.ok(found.x >= 244 && found.x <= 276, "found at " + found.x);
 });
+
+test("skills with blanks take their values from what you say", () => {
+  const { blanks, fill } = require("../app/teach");
+  const skills = [
+    { name: "Weekly report" },
+    { name: "send report to {person}" },
+    { name: "email {person} about {topic}" },
+  ];
+  const run = (text) => intent(text, { skills });
+  assert.deepEqual(run("do send report to Alex.").values, { person: "Alex" });
+  assert.deepEqual(run("Hey Openly, run send report to Mary Jane").values, {
+    person: "Mary Jane",
+  });
+  assert.deepEqual(run("do email Sam about the Q4 numbers").values, {
+    person: "Sam",
+    topic: "the Q4 numbers",
+  });
+  assert.equal(run("do weekly report").skill, skills[0]);
+  // A skill with blanks needs "do" or "run", so it can't swallow commands.
+  assert.equal(run("send report to Alex"), null);
+  assert.equal(run("do send report to"), null);
+  assert.deepEqual(blanks("Hi {Person}, {person} and {day}"), [
+    "person",
+    "day",
+  ]);
+  assert.equal(
+    fill("Hi {Person}, see you {day}", { person: "Alex" }),
+    "Hi Alex, see you {day}",
+  );
+});
+
+test("blanks are checked when a skill is saved", () => {
+  const typing = (text) => [{ action: "type", text }];
+  const ok = validateSkill({
+    name: "send  report to {person}",
+    steps: typing("Hi {person}"),
+  });
+  assert.equal(ok.name, "send report to {person}");
+  for (const [name, steps, error] of [
+    ["send report", typing("Hi {person}"), /Add \{person\} to the skill name/],
+    ["send to {person}'s team", typing("x"), /on its own/],
+    ["{person}", typing("x"), /at least one word/],
+    ["ping {a} {b} {c} {d} {e} {f}", typing("x"), /up to 5 blanks/],
+    ["ping {1st}", typing("x"), /plain words/],
+    ["ping {who}", [{ action: "press", text: "{who}" }], /not in keys/],
+  ])
+    assert.throws(() => validateSkill({ name, steps }), error, name);
+});

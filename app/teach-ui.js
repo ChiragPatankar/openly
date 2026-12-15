@@ -13,7 +13,7 @@ function editable(step, index) {
       value: step.text || "",
       placeholder: step.placeholder
         ? "You typed something here. What should it type?"
-        : "Text to type",
+        : "Text to type. Use a blank from the name, like {person}",
     });
     field.oninput = () => {
       step.text = field.value;
@@ -113,7 +113,11 @@ document.querySelectorAll("[data-add]").forEach((button) => {
   };
 });
 $("name").oninput = () =>
-  ($("echo").textContent = $("name").value.trim() || "…");
+  ($("echo").textContent =
+    $("name")
+      .value.trim()
+      .replace(/\{([^{}]{1,30})\}/g, (_, blank) => "‹" + blank.trim() + "›") ||
+    "…");
 $("cancel").onclick = () => teach.cancel();
 document.onkeydown = (e) => {
   if (e.key === "Escape") teach.cancel();

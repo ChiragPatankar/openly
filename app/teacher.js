@@ -21,6 +21,8 @@ const {
   matchLimit,
   SkillStore,
   describe,
+  blanks,
+  fill,
   validateStep,
   similar,
   clickActions,
@@ -111,7 +113,7 @@ class Teacher {
         this.store.remove(meaning.skill.name);
         return "Forgot “" + meaning.skill.name + "”.";
       case "run":
-        return this.run(meaning.skill);
+        return this.run(meaning.skill, meaning.values);
     }
     throw Error("Unknown teaching command.");
   }
@@ -358,7 +360,7 @@ class Teacher {
       show: false,
       alwaysOnTop: true,
       skipTaskbar: true,
-      backgroundColor: "#151b28",
+      backgroundColor: "#09090b",
       webPreferences: {
         sandbox: true,
         contextIsolation: true,
@@ -502,7 +504,26 @@ class Teacher {
     });
     return response === 0;
   }
-  async run(skill) {
+  async run(saved, values = {}) {
+    // Fill in the blanks you said: "do send report to Alex".
+    const skill = {
+      ...saved,
+      name: fill(saved.name, values),
+      steps: saved.steps.map((s) =>
+        s.action === "type" ? { ...s, text: fill(s.text, values) } : s,
+      ),
+    };
+    const missing = skill.steps.flatMap((s) =>
+      s.action === "type" ? blanks(s.text) : [],
+    );
+    if (missing.length)
+      throw Error(
+        "Say what goes in {" +
+          missing[0] +
+          "}, like “do " +
+          saved.name.replace(/\{[^{}]+\}/g, "…") +
+          "”.",
+      );
     if (this.teaching) return this.progress();
     if (!(await this.confirm(skill))) return "Cancelled.";
     // The dialog can leave the bar focused, which reads as "you took control".
