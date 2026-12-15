@@ -85,6 +85,8 @@ class LocalVision {
           // Thinking models (qwen3.5) would spend the token budget reasoning
           // and return no answer. Models without thinking accept false.
           think: false,
+          // Keep the model in memory between commands.
+          keep_alive: "30m",
           options: { temperature: 0, num_predict: point ? 80 : 384 },
         };
     const response = await this.request(url, {
@@ -136,6 +138,14 @@ class LocalVision {
       if (audio && this.point && (await this.point(text))) {
         if (!signal.aborted) this.done("Marked");
         return;
+      }
+      if (audio && this.quick) {
+        const clicked = await this.quick(text);
+        if (signal.aborted) return;
+        if (clicked) {
+          this.done("Clicked " + clicked);
+          return;
+        }
       }
       if (signal.aborted) return;
       const target =

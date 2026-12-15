@@ -13,6 +13,7 @@
     "pack": "electron-builder --dir",
     "dist": "electron-builder",
     "smoke": "node scripts/start.js scripts/smoke.js",
+    "test:quick": "open -n -W -a \"$PWD/node_modules/electron/dist/Electron.app\" --env QUICK_E2E_OUT=\"$PWD/quick-e2e.txt\" --args \"$PWD/scripts/quick-e2e.js\"; cat quick-e2e.txt",
     "test:private": "node scripts/start.js scripts/private-e2e.js",
     "test:teach": "open -n -W -a \"$PWD/node_modules/electron/dist/Electron.app\" --env TEACH_E2E_OUT=\"$PWD/teach-e2e.txt\" --args \"$PWD/scripts/teach-e2e.js\"; cat teach-e2e.txt",
     "check": "prettier --check app scripts test package.json && node --test",

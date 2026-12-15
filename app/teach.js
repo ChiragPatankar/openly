@@ -264,6 +264,27 @@ function findPatch(screen, patch, { coarse = 4, near, candidates = 8 } = {}) {
 // one with the same brightness, lands well above 20.
 const matchLimit = 14;
 
+// --- Waiting for the screen to settle -----------------------------------------
+
+// True when two small bitmaps (4 bytes per pixel, same size) show the same
+// screen: almost every pixel within `tolerance`, allowing a blinking caret or
+// a ticking clock to change a tiny share of them.
+function similar(a, b, { tolerance = 24, share = 0.004 } = {}) {
+  if (!a || !b || a.length !== b.length || !a.length) return false;
+  const limit = Math.ceil((a.length / 4) * share);
+  let changed = 0;
+  for (let i = 0; i < a.length; i += 4)
+    if (
+      Math.abs(a[i] - b[i]) +
+        Math.abs(a[i + 1] - b[i + 1]) +
+        Math.abs(a[i + 2] - b[i + 2]) >
+        tolerance &&
+      ++changed > limit
+    )
+      return false;
+  return true;
+}
+
 // --- Skill files ---------------------------------------------------------------
 
 const dataUrl = /^data:image\/png;base64,[A-Za-z0-9+/=]{1,400000}$/;
@@ -416,6 +437,7 @@ function describe(step) {
 }
 
 module.exports = {
+  similar,
   intent,
   skillKey,
   ClickDetector,

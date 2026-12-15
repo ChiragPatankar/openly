@@ -22,6 +22,7 @@ const {
   SkillStore,
   describe,
   validateStep,
+  similar,
   clickActions,
   maxSteps,
   skillKey,
@@ -504,6 +505,36 @@ class Teacher {
         takeover();
       }
     };
+    // Move on as soon as the screen stops changing, instead of a fixed wait.
+    // Too early is safe: finding the next target retries while it's absent.
+    const thumb = async () =>
+      nativeImage
+        .createFromDataURL(await this.deps.media("frame"))
+        .resize({ width: 160 })
+        .toBitmap();
+    const settle = async (max = 1500) => {
+      rest = screen.getCursorScreenPoint();
+      const start = performance.now();
+      let previous = null,
+        steady = 0;
+      while (performance.now() - start < max) {
+        await delay(50);
+        if (stopped()) throw Error("Cancelled");
+        takeover();
+        const current = await thumb().catch(() => null);
+        if (previous && current && similar(previous, current)) {
+          if (++steady >= 2) return;
+        } else steady = 0;
+        previous = current;
+      }
+    };
+    const front = async (app, max = 2000) => {
+      const start = performance.now();
+      while (performance.now() - start < max) {
+        if ((await frontApp()) === app) return;
+        await pause(80);
+      }
+    };
     const total = skill.steps.length;
     for (const [i, step] of skill.steps.entries()) {
       if (stopped()) throw Error("Cancelled");
@@ -513,7 +544,8 @@ class Teacher {
       );
       if (step.action === "focus_app") {
         await focusApp(step.app);
-        await pause(700);
+        await front(step.app);
+        await settle(1000);
         continue;
       }
       if (step.action === "wait") {
@@ -522,7 +554,7 @@ class Teacher {
       }
       if (step.action === "type" || step.action === "press") {
         await this.deps.act([{ action: step.action, text: step.text }]);
-        await pause(250);
+        await settle(800);
         continue;
       }
       let target = null;
@@ -547,9 +579,9 @@ class Teacher {
         x: target.x,
         y: target.y,
       });
-      await pause(220);
+      await pause(100);
       await this.deps.act([{ action: step.action, x: target.x, y: target.y }]);
-      await pause(600);
+      await settle();
     }
     return "Done · " + skill.name;
   }

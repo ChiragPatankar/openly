@@ -238,6 +238,7 @@ app
     }
 
     log("5. Say “do test skill”");
+    const replayStart = performance.now();
     command("do test skill");
     await until(
       async () =>
@@ -245,6 +246,7 @@ app
       "replay to end",
       40000,
     );
+    log("   replay took:", Math.round(performance.now() - replayStart), "ms");
     log("   status:", await status());
     const replayed = await js("clicks.join(' ')");
     log("   test window saw:", replayed);

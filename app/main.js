@@ -40,7 +40,26 @@ const { Gemini } = require("./gemini");
 const LocalVision = require("./local-vision");
 const MiniCPM = require("./minicpm");
 const { Vercel, CustomGateway, gatewayModels } = require("./vercel");
-const { ready, discover, localSetup } = require("./local-services");
+const { ready, discover, localSetup, endpoint } = require("./local-services");
+// Load the local vision model before it's needed, so the first request
+// doesn't pay for reading the weights (about 3 s for a 2B model).
+let warmedAt = 0;
+function warmModel() {
+  if (provider() !== "ollama" || Date.now() - warmedAt < 120000) return;
+  warmedAt = Date.now();
+  fetch(endpoint("ollama") + "/api/generate", {
+    method: "POST",
+    redirect: "error",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: modelSettings(config).ollama,
+      keep_alive: "30m",
+    }),
+    signal: AbortSignal.timeout(60000),
+  }).catch(() => {
+    warmedAt = 0;
+  });
+}
 const { Subscription, Server } = require("./codex");
 const { OpenRouter, catalog } = require("./openrouter");
 const {
@@ -74,6 +93,7 @@ const {
 } = require("./input-guard");
 const { language, translate } = require("./i18n");
 const { Teacher } = require("./teacher");
+const { clickTarget, pickControl } = require("./quick");
 let locale = "en";
 const tr = (text, values) => translate(locale, text, values);
 let visibility;
@@ -325,6 +345,7 @@ function position(height) {
   );
 }
 function show() {
+  warmModel();
   if (!bar || bar.isDestroyed()) return;
   if (visibility) visibility.parked = false;
   if (!bar.isFocused()) previous = driver.active?.();
@@ -726,6 +747,18 @@ async function execute(steps, localOnly) {
   }
   return result;
 }
+// "click Save": find the one control with that name in the active window and
+// click it, without a screenshot or a model. Returns its name, or "" to let
+// the model handle the request.
+async function quickClick(text) {
+  const name = clickTarget(text);
+  if (!name) return "";
+  const item = pickControl(await guard.map(), name);
+  if (!item) return "";
+  mark({ action: "label", text: item.name, x: item.x, y: item.y });
+  await act([{ action: "click", x: item.x, y: item.y }], true);
+  return item.name;
+}
 function configured() {
   return Boolean(config.provider || availableKey(config));
 }
@@ -787,6 +820,7 @@ function connect() {
     observe: (frame, share = true) =>
       guard.observe(frame, share && config.shareControls === true),
     point: (text) => guard.point(text),
+    quick: quickClick,
     act: (steps, localOnly) =>
       act(steps, !!localOnly && !steps.some((s) => needsReview(s))),
     done: finish,
@@ -998,6 +1032,12 @@ ipcMain.on("command", async (_, input) => {
         return;
       }
       if (token !== epoch) return;
+      const clicked = await quickClick(input);
+      if (clicked) {
+        if (token === epoch) finish(tr("Clicked {name}", { name: clicked }));
+        return;
+      }
+      if (token !== epoch) return;
       if (!configured()) {
         finish(tr("Couldn’t match a control in the active window."));
         ui("setup", input);
@@ -1088,6 +1128,7 @@ else
     privacy.set(config.privateMode !== false);
     privacy.protect(session.defaultSession);
     privacy.onBlock((summary) => ui("privacy", summary));
+    warmModel();
     session.defaultSession.setDisplayMediaRequestHandler(
       async (req, callback) => {
         if (req.frame !== bar.webContents.mainFrame) return callback({});
