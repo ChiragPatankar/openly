@@ -26,3 +26,16 @@ I tried resizing each image and saving it as a JPEG at quality 78. Each run made
 | [Qwen4 35B-A3B, 10 GB Memory Saver](studio-qwen4-saver.jsonl) | 640 | 16,149 ms | 7/7 |
 
 The 2B model at 480 pixels didn’t give a usable point for **Skip for now**. I included that attempt in both the timing and the score. A separate fully loaded Studio run lost its connection during warm-up, before any valid point. It has no timing in the table.
+
+## Numbered controls (December 2026)
+
+Measured by Openly's maintainer, not Opensky's. [`scripts/controls-e2e.js`](../../scripts/controls-e2e.js) asks Qwen3-VL 2B (Ollama, M4 with 16 GB) to press 12 Calculator buttons from plain requests such as “Make the number negative”, and scores which button each answer would hit. Nothing is clicked. Each pass runs the same 12 requests with the screenshot alone, then with Openly’s numbered list of the window’s controls.
+
+| Run | Screenshot only | With numbered controls |
+| --- | ---: | ---: |
+| Old reply example (before the fix) | 0/12 | 0/12 |
+| New reply example, 1440 px | 7/12 | 10/12 |
+| New reply example, 1440 px, no image reuse | 3/12 | 9/12 |
+| New reply example, 1024 px, no image reuse | 3/12 | 8/12 |
+
+With the old prompt, the model copied the example reply (`"short final answer"`) and never acted. Numbered controls won every run. Results vary a lot from run to run with a model this small, so treat single runs as rough. Reading a new 1440 px screenshot took the 2B model about 4 s of the time on its own.
