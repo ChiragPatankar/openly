@@ -33,5 +33,10 @@ fi
 port="${OPENLY_WHISPER_PORT:-8178}"
 threads="$(sysctl -n hw.perflevel0.physicalcpu 2>/dev/null || echo 4)"
 echo "Whisper on 127.0.0.1:$port with $(basename "$model")"
+# Full audio context by default: about 1.2 s per command on an M4, and it
+# hears accents and noisy rooms far better. OPENLY_WHISPER_FAST=1 limits the
+# context (-ac 512) for about 0.5 s less, at the cost of more mishearing.
+fast=()
+[ "${OPENLY_WHISPER_FAST:-0}" = "1" ] && fast=(-ac 512)
 exec whisper-server -m "$model" --host 127.0.0.1 --port "$port" \
-  -ac 512 -t "$threads"
+  ${fast[@]+"${fast[@]}"} -t "$threads"
