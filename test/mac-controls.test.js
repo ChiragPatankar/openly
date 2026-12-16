@@ -251,10 +251,13 @@ test("macOS stops after cancellation or lost focus at the last check, never retr
   assert.equal(ax.press(request), false);
   assert.deepEqual(ax.performed, []);
   ax.app.AXFrontmost = true;
+  // A late answer was usually received: report it as sent, never press again.
   ax.result = -25204;
+  assert.equal(ax.press(request), "sent");
   assert.equal(ax.press(request), false);
-  assert.equal(ax.press(request), false);
-  assert.equal(ax.performed.length, 1);
+  ax.result = -25200;
+  assert.equal(ax.press(target(ax)), false);
+  assert.equal(ax.performed.length, 2);
 });
 
 test("macOS limits traversal and never presses non-buttons", (t) => {

@@ -216,7 +216,11 @@ class Guard {
         throw Error(
           "Paused · Couldn’t confirm this button. No second click was sent.",
         );
-      return { pressed: true };
+      // "sent": the app took the press but answered late. The screen check
+      // after it decides whether it worked.
+      return ok === "sent"
+        ? { pressed: true, unconfirmed: true }
+        : { pressed: true };
     }
     return { frame, target: item.target };
   }

@@ -33,6 +33,7 @@ const containers = new Set([
   "AXMenu",
 ]);
 const fields = ["id", "role", "name", "x", "y", "width", "height"];
+const cannotComplete = -25204;
 const same = (a, b) => fields.every((key) => a[key] === b?.[key]);
 
 function createAdapter(lib) {
@@ -308,7 +309,16 @@ function createAdapter(lib) {
         // activation, including when the application fails to acknowledge it.
         if (press) saved.used = true;
         check();
-        return !press || perform(el, action) === 0;
+        if (!press) return true;
+        // A press waits for the app to run the button's action, which takes
+        // longer than a read, especially while a local model is busy.
+        timeout(el, 0.3);
+        const code = perform(el, action);
+        if (code === 0) return true;
+        // kAXErrorCannotComplete: the app didn't answer in time, but it has
+        // usually received the press. Report it as sent and let the next
+        // screen decide. Never send it again.
+        return code === cannotComplete ? "sent" : false;
       }
 
       const queue = [],

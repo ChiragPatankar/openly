@@ -245,6 +245,18 @@ test("if an approved target changes, or a native press fails, never retry with t
     assert.deepEqual(events, options.screen ? ["ask"] : ["ask", "press"]);
   }
 });
+test("a press the app answered late counts as sent, is checked on screen and never repeated", async () => {
+  const { guard, events } = setup({ press: () => "sent" });
+  await guard.observe("before");
+  const result = await guard.before(click, noop);
+  assert.deepEqual(result, { pressed: true, unconfirmed: true });
+  assert.deepEqual(events, ["ask", "press"]);
+  // The screen didn't change, so the same press is refused next time.
+  assert.match(await guard.after(click, false), /No visible change/);
+  await guard.observe("before");
+  await assert.rejects(guard.before(click, noop), /no visible effect/);
+  assert.equal(events.filter((e) => e === "press").length, 1);
+});
 test("a fresh patch is checked at the raw click even if the app lacks controls", async () => {
   const { guard, events } = setup({
     snapshot: () => null,
