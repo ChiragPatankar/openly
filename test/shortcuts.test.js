@@ -201,6 +201,31 @@ for (const Client of [LocalVision, Vercel])
     },
   );
 
+for (const Client of [LocalVision, Vercel])
+  test(
+    Client.name + " ignores a lone spoken word that is not a command",
+    async () => {
+      const lines = ["Fun.", "Place", "Dot"];
+      const done = [];
+      const client = new Client(
+        null,
+        {
+          arm() {},
+          status() {},
+          done: (text) => done.push(text),
+          cancel() {},
+          error: assert.fail,
+          frame: assert.fail,
+          act: assert.fail,
+        },
+        async () => Response.json({ text: lines.shift() }),
+      );
+      for (let turn = 0; turn < 3; turn++)
+        await client.ask(null, "data:audio/wav;base64,YXVkaW8=");
+      assert.deepEqual(done, ["Listening…", "Listening…", "Listening…"]);
+    },
+  );
+
 test("open accepts listed programs in any case and common aliases", () => {
   for (const [text, name] of [
     ["Chrome", "chrome"],

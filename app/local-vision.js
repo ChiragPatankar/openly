@@ -1,4 +1,4 @@
-const { LocalCommands, validate, tool } = require("./commands");
+const { LocalCommands, validate, tool, fragment } = require("./commands");
 const { instructions } = require("./realtime");
 
 const { Speech } = require("./speech");
@@ -137,6 +137,7 @@ class LocalVision {
           this.done(result || "Done · " + text);
           return;
         }
+        if (fragment(text)) return this.done("Listening…");
       }
       if (audio && this.point && (await this.point(text))) {
         if (!signal.aborted) this.done("Marked");

@@ -32,6 +32,11 @@ function fakeWindow() {
       assertAlive();
       visible = true;
     },
+    protected: false,
+    setContentProtection(value) {
+      assertAlive();
+      this.protected = value;
+    },
     setFocused: (value) => {
       focused = value;
     },
@@ -89,4 +94,25 @@ test("watchActiveWindow cleanup stops polling immediately", async () => {
   stop();
   await delay(30);
   assert.equal(reads, 0);
+});
+
+test("Visibility.shield keeps the island on screen but out of screenshots", () => {
+  const win = fakeWindow();
+  const visibility = new Visibility(win);
+  assert.equal(visibility.shield("darwin"), true);
+  assert.equal(win.isVisible(), true);
+  assert.equal(win.protected, true);
+  visibility.restore();
+  assert.equal(win.protected, false);
+
+  // Linux cannot exclude a window from capture, so it hides it instead.
+  assert.equal(visibility.shield("linux"), true);
+  assert.equal(win.isVisible(), false);
+  visibility.restore();
+  assert.equal(win.isVisible(), true);
+
+  visibility.shield("win32");
+  win.destroy();
+  assert.doesNotThrow(() => visibility.restore());
+  assert.equal(visibility.shield("darwin"), false);
 });

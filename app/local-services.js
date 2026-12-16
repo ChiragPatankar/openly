@@ -217,15 +217,24 @@ async function transcribe(wav, request, signal, language) {
     });
   };
   let lang = token;
-  let data = await send(token, token === "auto" ? "verbose_json" : "json");
+  // verbose_json costs nothing extra and adds the language and confidence.
+  let data = await send(token, "verbose_json");
   if (token === "auto" && spoken.length) {
     const odds = Object.entries(data?.language_probabilities || {});
     const heard = odds.sort((a, b) => b[1] - a[1])[0]?.[0];
     if (heard && !spoken.includes(heard)) {
       lang = spoken[0];
-      data = await send(lang, "json");
+      data = await send(lang, "verbose_json");
     }
   }
+  // Whisper's own rule for a clip that is not speech: probably silence and
+  // unsure of the words. Noise and distant talk otherwise become commands.
+  const segments = Array.isArray(data?.segments) ? data.segments : [];
+  if (
+    segments.length &&
+    segments.every((s) => s.no_speech_prob > 0.6 && s.avg_logprob < -1)
+  )
+    return "";
   const hint = vocabulary[lang];
   const text = data?.text;
   if (typeof text !== "string") throw Error("Missing local transcript.");

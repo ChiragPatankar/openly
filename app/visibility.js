@@ -20,7 +20,21 @@ class Visibility {
     this.win.hide();
     return true;
   }
+  // Keeps the window on screen but out of screenshots while Openly looks, so
+  // it no longer vanishes after every spoken command. Linux has no capture
+  // protection, so the window is hidden there instead.
+  shield(platform = process.platform) {
+    if (this.win.isDestroyed() || !this.win.isVisible()) return false;
+    if (platform === "linux") return this.park();
+    this.win.setContentProtection(true);
+    this.shielded = true;
+    return true;
+  }
   restore() {
+    if (this.shielded) {
+      this.shielded = false;
+      if (!this.win.isDestroyed()) this.win.setContentProtection(false);
+    }
     if (!this.parked) return;
     this.parked = false;
     if (!this.win.isDestroyed() && !this.win.isVisible())

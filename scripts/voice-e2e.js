@@ -49,6 +49,11 @@ app.whenReady().then(async () => {
     const s = await bar.webContents
       .executeJavaScript('$("answer").textContent')
       .catch(() => "");
+    const shown = bar.isVisible() ? "visible" : "HIDDEN";
+    if (shown !== seen.shown) {
+      seen.shown = shown;
+      log(Math.round(performance.now() - start) + " ms · island " + shown);
+    }
     if (s && s !== seen.at(-1)) {
       seen.push(s);
       log(Math.round(performance.now() - start) + " ms · " + s);

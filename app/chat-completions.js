@@ -1,7 +1,7 @@
 const { Speech } = require("./speech");
 const { readMessage } = require("./chat-stream");
 const { instructions } = require("./realtime");
-const { tool, validate, LocalCommands } = require("./commands");
+const { tool, validate, LocalCommands, fragment } = require("./commands");
 
 class ChatCompletions {
   constructor(key, callbacks, request = fetch) {
@@ -47,6 +47,7 @@ class ChatCompletions {
           this.done(result || "Done · " + text);
           return;
         }
+        if (fragment(text)) return this.done("Listening…");
         if (this.point && (await this.point(text))) {
           if (!turn.signal.aborted) this.done("Marked");
           return;

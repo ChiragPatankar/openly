@@ -908,7 +908,7 @@ function connect() {
   }[mode];
   let settled;
   function prepare() {
-    if (visibility.park()) {
+    if (visibility.shield()) {
       tray.setToolTip(voice ? listeningTip() : tr("Openly · Working"));
       settled = delay(55);
     }

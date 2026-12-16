@@ -126,6 +126,12 @@ function local(input, language, platform = process.platform) {
   return quickCommand(input, language);
 }
 
+// A lone spoken word that is not a command ("Fun", "Place") is almost always
+// a fragment of nearby talk, so it never reaches a model. Scripts written
+// without spaces are left alone.
+const fragment = (text) =>
+  /^[\p{Script=Latin}\p{N}'’.,!?-]+$/u.test(text.trim());
+
 // Resolve a short follow-up only after a successful local scroll. Never infer
 // clicks, target coordinates, or a direction from a model's previous actions.
 class LocalCommands {
@@ -276,6 +282,7 @@ function validate(steps) {
 }
 module.exports = {
   internal,
+  fragment,
   local,
   LocalCommands,
   programs,
