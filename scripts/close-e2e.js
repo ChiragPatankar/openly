@@ -1,8 +1,8 @@
 // Opens TextEdit with a typed command, then closes it with "close it" and
 // "close textedit", then opens and closes Chess, which is not on the
 // built-in list, by name. Uses only apps this test started: it stops at
-// once if TextEdit or Chess is already running. macOS only. Run through Launch Services so
-// Electron's own permissions apply:
+// once if TextEdit or Chess is already running. macOS only. Run through
+// Launch Services so Electron's own permissions apply:
 //   open -n -W -a "$PWD/node_modules/electron/dist/Electron.app" \
 //     --args "$PWD/scripts/close-e2e.js"
 const { app, BrowserWindow, ipcMain } = require("electron");
