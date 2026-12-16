@@ -35,6 +35,23 @@ Spoken English can include “Hey Openly”, “Can you”, “Could you” and 
 | `open downloads` · `open my pictures folder`       | Open a standard folder in the system file manager. Desktop, Documents and Videos also work. The command accepts only these five folder names.                                                                                                                                |
 | `close calculator` · `quit chrome` · `close it`    | Quit a listed app the way its own Quit command does, so it can still ask about unsaved work. `close it` means the app Openly opened most recently, within 10 minutes. macOS sends Command-Q to that app only. Windows closes Calculator, Notepad, Chrome, Spotify and Slack. |
 
+### Open an app, then keep going
+
+Start a request with `open <app>` and Openly opens the app itself, waits until it's in front, then handles the rest: `open Safari and scroll down`, `open WhatsApp, then search for Alex`. Anything that isn't a quick command goes to your model with a picture of the opened app.
+
+### Calculator
+
+Arithmetic in Calculator never needs a model. Openly presses Calculator's own buttons by name: clear, the numbers and operators, then equals.
+
+| Say or type                                                   | Presses                   |
+| ------------------------------------------------------------- | ------------------------- |
+| `open calculator and add 5 and 3` · `add 5 n 3 in calculator` | 5 + 3 =                   |
+| `multiply 6 by 7` · `what's 12 times 4`                       | 6 × 7 = · 12 × 4 =        |
+| `subtract 3 from 10` · `divide 10 by 2`                       | 10 − 3 = · 10 ÷ 2 =       |
+| `5 plus 3 times 2` · `add 2, 3 and 4`                         | 5 + 3 × 2 = · 2 + 3 + 4 = |
+
+Without `open calculator` or `in calculator`, this only happens when Calculator is already in front. Numbers can be digits or words up to twenty.
+
 ## Move around
 
 | Type                                                 | What happens                                                                                                                                      |

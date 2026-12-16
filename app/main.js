@@ -110,7 +110,15 @@ const {
   alignWindowsPointer,
 } = require("./input-guard");
 const { language, translate } = require("./i18n");
-const { Teacher } = require("./teacher");
+const { Teacher, frontApp } = require("./teacher");
+const {
+  calculation,
+  findKey,
+  findClear,
+  shown,
+  splitOpen,
+  inCalculator,
+} = require("./calculator");
 const { clickTarget, pickControl } = require("./quick");
 let locale = "en";
 const tr = (text, values) => translate(locale, text, values);
@@ -922,6 +930,93 @@ async function quickClick(text) {
   await act([{ action: "click", x: item.x, y: item.y }], true);
   return item.name;
 }
+// Waits until an app Openly just opened is in front, so the next step and
+// the model's next image see it. Gives up quietly after a few seconds.
+async function untilFront(step) {
+  if (!mac) return delay(900);
+  const key = (n) =>
+    String(n ?? "")
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}]/gu, "");
+  const wanted = key(programs[step.text]?.[0] ?? step.text);
+  for (let i = 0; i < 40; i++) {
+    const front = key(await frontApp());
+    if (front && (front.includes(wanted) || wanted.includes(front))) {
+      await delay(350);
+      return true;
+    }
+    await delay(100);
+  }
+  return false;
+}
+const calculatorFront = async () =>
+  mac && /^calculator$/i.test((await frontApp()) ?? "");
+// Presses Calculator's buttons by name: clear, the keys, then equals. Each
+// press reads the window again, because a press uses up the read it came from.
+async function calculate(keys, token) {
+  for (let i = 0; i < 40; i++) {
+    if (findKey(await guard.map(), "=")) break;
+    if (token !== epoch) return "";
+    await delay(100);
+  }
+  const press = async (find, label) => {
+    if (token !== epoch) throw Error("Cancelled");
+    const item = find(await guard.map());
+    if (!item)
+      throw Error(
+        tr("Couldn’t find Calculator’s {key} button.", { key: label }),
+      );
+    const ok = await guard.access.run("press", item.target);
+    if (!ok)
+      throw Error(
+        "Paused · Couldn’t confirm this button. No second click was sent.",
+      );
+    await delay(70);
+    return item;
+  };
+  // "Clear" becomes "All Clear" once the entry is empty. End on All Clear.
+  for (let i = 0; i < 2; i++) {
+    const cleared = await press(findClear, "Clear");
+    if (/^all clear$/i.test(cleared.name)) break;
+  }
+  for (const key of keys) await press((c) => findKey(c, key), key);
+  return shown(keys);
+}
+// Requests that start by opening an app ("open WhatsApp and …") open it
+// locally first. Calculator arithmetic never needs the model. Returns
+// { result } when handled, { text } for the part left for the model, or null.
+async function openFirst(text, token) {
+  const doMath = async (keys) => {
+    status(tr("Pressing {keys}", { keys: shown(keys) }));
+    return { result: await calculate(keys, token) };
+  };
+  const inCalc = inCalculator(text);
+  const pairs = inCalc ? [["open calculator", inCalc]] : splitOpen(text);
+  for (const [first, rest] of pairs) {
+    const step = shortcuts.match(first, config.language);
+    if (step?.action !== "open") continue;
+    await act([step], true);
+    shortcuts.completed(step);
+    if (token !== epoch) return { result: "" };
+    status(
+      tr("Opening {app}…", { app: programs[step.text]?.[0] ?? step.text }),
+    );
+    await untilFront(step);
+    if (token !== epoch) return { result: "" };
+    const keys = calculation(rest);
+    if (keys && step.text === "calculator") return doMath(keys);
+    const next = shortcuts.match(rest, config.language);
+    if (next) {
+      const result = await act([next], true);
+      shortcuts.completed(next);
+      return { result };
+    }
+    return { text: rest };
+  }
+  const keys = calculation(text);
+  if (keys && (await calculatorFront())) return doMath(keys);
+  return null;
+}
 function configured() {
   return Boolean(config.provider || availableKey(config));
 }
@@ -990,6 +1085,7 @@ function connect() {
     point: (text) => guard.point(text),
     wakeWord: () => config.wakeWord === true,
     quick: quickClick,
+    openFirst: (text) => openFirst(text, epoch),
     act: (steps, localOnly) =>
       act(steps, !!localOnly && !steps.some((s) => needsReview(s))),
     done: finish,
@@ -1168,7 +1264,10 @@ ipcMain.on("warm", () => {
 ipcMain.on("command", async (_, input) => {
   if (!input.trim()) return;
   const step = shortcuts.match(input, config.language);
-  if (!step && !configured() && !pointTarget(input)) {
+  // Opening an app and Calculator arithmetic work without a connection.
+  const offline =
+    splitOpen(input).length || inCalculator(input) || calculation(input);
+  if (!step && !configured() && !pointTarget(input) && !offline) {
     ui("setup", input);
     return;
   }
@@ -1202,7 +1301,14 @@ ipcMain.on("command", async (_, input) => {
         return;
       }
       if (token !== epoch) return;
-      const clicked = await quickClick(input);
+      const prepared = await openFirst(input, token);
+      if (token !== epoch) return;
+      if (prepared?.result != null) {
+        finish(prepared.result || tr("Done"));
+        return;
+      }
+      if (prepared?.text) input = prepared.text;
+      const clicked = prepared ? "" : await quickClick(input);
       if (clicked) {
         if (token === epoch) finish(tr("Clicked {name}", { name: clicked }));
         return;

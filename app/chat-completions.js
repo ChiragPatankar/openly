@@ -61,6 +61,11 @@ class ChatCompletions {
           return;
         }
         if (fragment(text)) return this.done("Listening…");
+        const opened = await this.openFirst?.(text);
+        if (turn.signal.aborted) return;
+        if (opened?.result != null)
+          return this.done(opened.result || "Done · " + text);
+        if (opened?.text) text = opened.text;
         if (this.point && (await this.point(text))) {
           if (!turn.signal.aborted) this.done("Marked");
           return;
