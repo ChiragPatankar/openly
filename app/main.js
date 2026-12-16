@@ -229,6 +229,8 @@ const guard = new Guard({
   approve: (proposal) => approve(proposal, tr, locale),
   patchMatches,
 });
+// Ollama and LM Studio run on this computer. MiniCPM takes no control list.
+const sharesLocally = (mode) => mode === "ollama" || mode === "studio";
 const permissionState = () =>
   permissions(process.platform, systemPreferences, driver.hypr);
 const updates = new Updates({
@@ -273,6 +275,12 @@ ipcMain.handle("pointerMode", (_, mode) => {
   fs.writeFileSync(configPath, JSON.stringify(next), { mode: 0o600 });
   config = next;
 });
+// Takes effect on the next spoken request, with no reconnect.
+ipcMain.handle("wakeWord", (_, enabled) => {
+  const next = { ...config, wakeWord: enabled === true };
+  fs.writeFileSync(configPath, JSON.stringify(next), { mode: 0o600 });
+  config = next;
+});
 ipcMain.handle("automaticUpdates", (_, enabled) => {
   const next = { ...config, automaticUpdates: enabled === true };
   fs.writeFileSync(configPath, JSON.stringify(next), { mode: 0o600 });
@@ -284,6 +292,7 @@ function settings() {
     version: app.getVersion(),
     packaged: app.isPackaged,
     automaticUpdates: !!config.automaticUpdates,
+    wakeWord: !!config.wakeWord,
     provider: provider(),
     locale,
     fallbackProvider: availableKey(config) || "ollama",
@@ -685,6 +694,12 @@ async function act(steps, localOnly = false) {
 async function execute(steps, localOnly) {
   disarm();
   if (!localOnly) shortcuts.reset();
+  // Numbers refer to the control list sent with the image the model saw.
+  // Resolve them all now: the first action replaces that list.
+  if (steps.some((s) => s.control != null)) {
+    if (localOnly) throw Error("Invalid control");
+    steps = guard.resolve(steps);
+  }
   const token = epoch;
   const bounds = driver.hypr ? await driver.monitor() : primary().bounds;
   const mode = pointerMode(config.pointerMode);
@@ -957,9 +972,15 @@ function connect() {
       .join("\n"),
     cancel,
     shortcuts,
+    // A local model keeps control names on this computer, so it always gets
+    // them. Cloud connections only with the Settings switch on.
     observe: (frame, share = true) =>
-      guard.observe(frame, share && config.shareControls === true),
+      guard.observe(
+        frame,
+        share && (config.shareControls === true || sharesLocally(mode)),
+      ),
     point: (text) => guard.point(text),
+    wakeWord: () => config.wakeWord === true,
     quick: quickClick,
     act: (steps, localOnly) =>
       act(steps, !!localOnly && !steps.some((s) => needsReview(s))),

@@ -334,7 +334,9 @@ async function loadProvider(login = false, detect = false, refresh = false) {
       prefs.provider === id &&
       prefs.autoListen &&
       (id !== "chatgpt" || chatWhisper() === !!prefs.localVoice);
-  $("controlOptions").hidden = id === "minicpm" || prefs.hypr;
+  // Local models always get control names (they never leave this computer);
+  // MiniCPM takes none. The switch is only for cloud connections.
+  $("controlOptions").hidden = localProviders.includes(id) || prefs.hypr;
   if (!refresh)
     $("shareControls").checked = prefs.provider === id && !!prefs.shareControls;
   $("getKey").hidden = !cred || !!cred.env || id === "custom";
@@ -667,6 +669,7 @@ async function openSettings(saved, reconnect = false) {
   $("preferences").value = prefs.preferences;
   $("slow").checked = prefs.slow;
   $("autoListen").checked = prefs.autoListen;
+  $("wakeWord").checked = !!prefs.wakeWord;
   tabs("Connection");
   resizeBar();
   await loadProvider(false, first || reconnect);
@@ -788,6 +791,19 @@ $("pointerMode").onchange = async () => {
     warning(message(e));
   } finally {
     select.disabled = false;
+  }
+};
+$("wakeWord").onchange = async () => {
+  const toggle = $("wakeWord");
+  toggle.disabled = true;
+  try {
+    await sky.invoke("wakeWord", toggle.checked);
+    prefs.wakeWord = toggle.checked;
+  } catch (e) {
+    toggle.checked = !!prefs.wakeWord;
+    warning(message(e));
+  } finally {
+    toggle.disabled = false;
   }
 };
 $("automaticUpdates").onchange = async () => {

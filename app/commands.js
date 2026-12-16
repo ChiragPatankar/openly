@@ -175,6 +175,17 @@ function local(input, language, platform = process.platform) {
 const fragment = (text) =>
   /^[\p{Script=Latin}\p{N}'’.,!?-]+$/u.test(text.trim());
 
+// With the wake word on, only speech that starts with "Openly" counts. Speech
+// recognition writes the name several ways ("Open Lee", "Openly,"). Returns
+// the request without the name, or null when it wasn't addressed to Openly.
+const wakeWord =
+  /^\s*(?:(?:hey|hi|ok|okay)[\s,]+)?open[\s-]?(?:ly|lee|ley|li)\b[\s,.!:;-]*/iu;
+function wake(text) {
+  const match = typeof text === "string" && wakeWord.exec(text);
+  if (!match) return null;
+  return text.slice(match[0].length).trim() || null;
+}
+
 // Resolve a short follow-up only after a successful local scroll. Never infer
 // clicks, target coordinates, or a direction from a model's previous actions.
 class LocalCommands {
@@ -205,6 +216,15 @@ class LocalCommands {
       /^(?:a little more|a bit more|scroll a little more)$/.test(spoken(input))
     )
       return { action: "scroll", dy: previous.direction * 200 };
+    // "Again" repeats the last local scroll exactly, in the same direction.
+    if (
+      previous &&
+      this.now() - previous.at < 15000 &&
+      /^(?:again|once more|one more time|more|keep going|keep scrolling|scroll more|scroll again)$/.test(
+        spoken(input),
+      )
+    )
+      return { action: "scroll", dy: previous.dy };
     return local(input, language);
   }
   completed(step) {
@@ -214,7 +234,11 @@ class LocalCommands {
       this.opened = { at: this.now(), name: appName(step.text) };
     if (step.action === "close") this.opened = null;
     if (step.action === "scroll" && step.dy)
-      this.previous = { at: this.now(), direction: Math.sign(step.dy) };
+      this.previous = {
+        at: this.now(),
+        direction: Math.sign(step.dy),
+        dy: step.dy,
+      };
   }
 }
 const actions = [
@@ -274,6 +298,13 @@ const tool = {
               type: "number",
               description: "Recording length, 1–15 seconds",
             },
+            control: {
+              type: "integer",
+              minimum: 1,
+              maximum: 48,
+              description:
+                "Number of a listed control to click, instead of x and y",
+            },
           },
         },
       },
@@ -303,6 +334,18 @@ function validate(steps) {
       if (!closable(s.text)) throw Error("Unsupported app");
       s.text = appName(s.text);
     }
+    // A numbered control is resolved to a position by Openly before running.
+    // Without x or y, an unresolved click would land under the pointer.
+    if (
+      s.control != null &&
+      (!a.includes("click") ||
+        !Number.isInteger(s.control) ||
+        s.control < 1 ||
+        s.control > 48 ||
+        x != null ||
+        y != null)
+    )
+      throw Error("Invalid control");
     if (a === "press" && !chordOnly.test(s.text.trim()))
       throw Error("Unsupported shortcut");
     if (a === "scroll" && (!Number.isInteger(s.dy) || Math.abs(s.dy) > 3000))
@@ -334,6 +377,7 @@ module.exports = {
   internal,
   useInstalledApps,
   fragment,
+  wake,
   local,
   LocalCommands,
   programs,

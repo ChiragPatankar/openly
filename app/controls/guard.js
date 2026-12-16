@@ -1,5 +1,12 @@
 const { setTimeout: wait } = require("node:timers/promises");
-const { controlMap, hints, hit, pointTarget, findLabel } = require("./map");
+const {
+  controlMap,
+  hints,
+  hit,
+  pointTarget,
+  findLabel,
+  listed,
+} = require("./map");
 
 const uncertain =
   "No visible change. Inspect the next image. Do not repeat this input or assume it worked.";
@@ -104,7 +111,27 @@ class Guard {
     const current = (this.observation = { frame, map: this.map() });
     if (!share) return "";
     const controls = await current.map;
-    return this.observation === current ? hints(controls) : "";
+    if (this.observation !== current) return "";
+    const text = hints(controls);
+    // Only a list the model was shown can be referred to by number.
+    if (text) current.listed = controls.slice(0, listed);
+    return text;
+  }
+  // Turn "click control 12" into a click at the center of the control that
+  // was 12th in the list sent with the current image. Positions come from
+  // Openly's own accessibility read, never from the model.
+  resolve(steps) {
+    const shown = this.observation?.listed;
+    return steps.map((step) => {
+      if (step.control == null) return step;
+      const item = shown?.[step.control - 1];
+      if (!item)
+        throw Error(
+          "Paused · That control isn’t on screen anymore. Ask again.",
+        );
+      const { control: _, ...rest } = step;
+      return { ...rest, x: item.x, y: item.y };
+    });
   }
   takeFrame() {
     const cached = this.cached;

@@ -1,4 +1,4 @@
-const { LocalCommands, validate, tool, fragment } = require("./commands");
+const { LocalCommands, validate, tool, fragment, wake } = require("./commands");
 const { instructions } = require("./realtime");
 
 const { Speech } = require("./speech");
@@ -9,16 +9,18 @@ const {
   verifyOllama,
   transcribe,
 } = require("./local-services");
+// Steps come first: a structured reply is written in property order, and a
+// small model that writes its answer first tends to stop without acting.
 const format = {
   type: "object",
   properties: {
+    steps: { ...tool.parameters.properties.steps, minItems: 0 },
     answer: {
       type: "string",
       description: "Brief final answer. Empty while acting.",
     },
-    steps: { ...tool.parameters.properties.steps, minItems: 0 },
   },
-  required: ["answer", "steps"],
+  required: ["steps", "answer"],
   additionalProperties: false,
 };
 
@@ -129,6 +131,11 @@ class LocalVision {
           console.log("[heard] " + JSON.stringify(text));
         if (signal.aborted) return;
         if (!text) return this.done("Listening…");
+        // With the wake word on, speech not addressed to Openly is ignored.
+        if (this.wakeWord?.()) {
+          text = wake(text);
+          if (!text) return this.done("Listening…");
+        }
         const step = this.shortcuts.match(text, this.language);
         if (step) {
           const result = await this.act(validate([step]), true);
@@ -164,7 +171,7 @@ class LocalVision {
               role: "system",
               content:
                 instructions +
-                ' Reply with JSON only, {"answer":"short final answer","steps":[]} or {"answer":"","steps":[{"action":"scroll","dy":600}]}. ' +
+                ' Reply with JSON only. To do something on screen, list the actions in steps and leave answer empty, for example {"steps":[{"action":"click","x":120,"y":340}],"answer":""} or {"steps":[{"action":"press","text":"primary+f"},{"action":"type","text":"Alex"}],"answer":""}. Only when the user asks a question, reply in answer with no steps. ' +
                 (studio
                   ? "Follow this schema: " + JSON.stringify(format)
                   : "") +

@@ -168,3 +168,36 @@ test("discard late local results after manual takeover", async () => {
   await turn;
   assert.deepEqual([calls, events], [[], []]);
 });
+test("the reply format puts steps first and the example acts", async () => {
+  const { client, calls } = setup([{ steps: [], answer: "Hi" }]);
+  await client.ask("hello");
+  const [{ format, messages }] = calls;
+  assert.deepEqual(Object.keys(format.properties), ["steps", "answer"]);
+  assert.equal(
+    format.properties.steps.items.properties.control.type,
+    "integer",
+  );
+  const system = messages[0].content;
+  // A small model copies the first example it sees. It must show an action,
+  // and never a placeholder answer it could repeat back.
+  assert.match(system, /\{"steps":\[\{"action":"click"/);
+  assert.doesNotMatch(system, /short final answer/);
+});
+test("with the wake word on, only speech addressed to Openly runs", async () => {
+  for (const [heard, ran] of [
+    ["scroll down", false],
+    ["Openly, scroll down", true],
+  ]) {
+    let on = true;
+    const { client, events } = setup([], { wakeWord: () => on });
+    client.speech.transcript = async () => heard;
+    await client.ask(null, new Int16Array(10));
+    assert.deepEqual(
+      events,
+      ran
+        ? [[{ action: "scroll", dy: 600 }], "Done · scroll down"]
+        : ["Listening…"],
+      heard,
+    );
+  }
+});

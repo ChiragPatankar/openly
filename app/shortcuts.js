@@ -23,6 +23,12 @@ const keys = {
   "zoom out": "primary+-",
   "reset zoom": "primary+0",
   "actual size": "primary+0",
+  reload: "primary+r",
+  refresh: "primary+r",
+  "reload the page": "primary+r",
+  "refresh the page": "primary+r",
+  "reload this page": "primary+r",
+  "refresh this page": "primary+r",
   "page down": "pagedown",
   "page up": "pageup",
   "select all": "primary+a",
@@ -64,16 +70,19 @@ function shortcut(text, platform) {
   );
   if (arrow) return press(arrow[1]);
   const scroll =
-    /^scroll (up|down)(?: (a (?:little(?: bit)?|bit)(?: more)?|more|again|\d+))?$/.exec(
+    /^scroll (up|down)(?: (a (?:little(?: bit)?|bit)(?: more)?|a lot|more|again|\d+))?$/.exec(
       text,
     );
   if (scroll) {
     const [, direction, amount] = scroll;
-    const dy = amount?.startsWith("a ")
-      ? 200
-      : !amount || amount === "more" || amount === "again"
-        ? 600
-        : Number(amount);
+    const dy =
+      amount === "a lot"
+        ? 1800
+        : amount?.startsWith("a ")
+          ? 200
+          : !amount || amount === "more" || amount === "again"
+            ? 600
+            : Number(amount);
     return { action: "scroll", dy: direction === "up" ? -dy : dy };
   }
   if (/^(?:right|double)[ -]click$/.test(text))

@@ -379,3 +379,47 @@ test("open any installed Mac app by name; other words still go to the model", ()
   assert.equal(close.text, "WhatsApp");
   assert.deepEqual(validate([close]), [close]);
 });
+
+test("again repeats only a recent local scroll, with its size and direction", () => {
+  let now = 0;
+  const commands = new LocalCommands(() => now);
+  assert.equal(commands.match("Again."), undefined);
+  const lot = commands.match("Scroll up a lot.");
+  assert.deepEqual(lot, { action: "scroll", dy: -1800 });
+  commands.completed(lot);
+  now += 1000;
+  assert.deepEqual(commands.match("Keep going."), lot);
+  commands.completed(lot);
+  assert.deepEqual(commands.match("again"), lot);
+  assert.equal(commands.match("again"), undefined);
+  commands.completed(lot);
+  now += 15000;
+  assert.equal(commands.match("Once more."), undefined);
+});
+
+test("reload and refresh press the page reload shortcut", () => {
+  for (const text of ["Reload.", "refresh the page", "Reload this page"])
+    assert.deepEqual(local(text), { action: "press", text: "primary+r" }, text);
+});
+
+test("the wake word strips Openly however speech recognition spells it", () => {
+  const { wake } = require("../app/commands");
+  for (const [said, request] of [
+    ["Openly, scroll down.", "scroll down."],
+    ["Hey Openly open Safari", "open Safari"],
+    ["Open Lee, close it", "close it"],
+    ["okay, openly: what does this error mean?", "what does this error mean?"],
+    ["OPEN-LY next tab", "next tab"],
+  ])
+    assert.equal(wake(said), request, said);
+  for (const said of [
+    "scroll down",
+    "Open Safari",
+    "open library",
+    "I said openly that",
+    "Openly.",
+    "",
+    null,
+  ])
+    assert.equal(wake(said), null, String(said));
+});

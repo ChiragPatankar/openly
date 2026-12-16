@@ -68,7 +68,7 @@ test("only named, in-bounds controls are eligible and native identities stay pri
   assert.equal(list.length, 1);
   assert.equal(hit(list, 500, 500).target.control, button);
   assert.equal(hit([...list, ...list], 500, 500), null);
-  assert.match(hints(list), /\["button","Search",500,500\]/);
+  assert.match(hints(list), /\[1,"button","Search",500,500\]/);
   assert.doesNotMatch(hints(list), /private-window|local-only-id|example/);
   for (const s of [
     "user@test.org",
@@ -295,4 +295,56 @@ test("open aliases resolve to listed programs and still run without review", () 
     const [step] = validate([{ action: "open", text }]);
     assert.equal(needsReview(step), false, text);
   }
+});
+
+test("a numbered control resolves to the center Openly read, never a model position", async () => {
+  const other = { ...button, id: "second", name: "Send", x: 100, y: 80 };
+  const { guard } = setup({ snapshot: () => view(button, other) });
+  const hint = await guard.observe("before", true);
+  assert.match(hint, /\[2,"button","Send",125,125\]/);
+  const [first, second] = guard.resolve([
+    { action: "click", control: 1 },
+    { action: "double_click", control: 2 },
+  ]);
+  assert.deepEqual(first, { action: "click", x: 500, y: 500 });
+  assert.deepEqual(second, { action: "double_click", x: 125, y: 125 });
+  assert.throws(
+    () => guard.resolve([{ action: "click", control: 3 }]),
+    /isn’t on screen anymore/,
+  );
+  const typed = { action: "type", text: "hi" };
+  assert.equal(guard.resolve([typed])[0], typed);
+});
+test("numbers can't resolve without a list the model was shown", async () => {
+  const { guard } = setup();
+  assert.throws(
+    () => guard.resolve([{ action: "click", control: 1 }]),
+    /Paused/,
+  );
+  await guard.observe("before");
+  assert.throws(
+    () => guard.resolve([{ action: "click", control: 1 }]),
+    /Paused/,
+  );
+  await guard.observe("before", true);
+  guard.resolve([{ action: "click", control: 1 }]);
+  guard.reset();
+  assert.throws(
+    () => guard.resolve([{ action: "click", control: 1 }]),
+    /Paused/,
+  );
+});
+test("a control number is only valid on a click with no position", () => {
+  validate([{ action: "click", control: 1 }]);
+  validate([{ action: "right_click", control: 48 }]);
+  for (const step of [
+    { action: "click", control: 0 },
+    { action: "click", control: 49 },
+    { action: "click", control: 1.5 },
+    { action: "click", control: "1" },
+    { action: "click", control: 1, x: 10, y: 10 },
+    { action: "type", text: "hi", control: 1 },
+    { action: "move", x: 1, y: 1, control: 1 },
+  ])
+    assert.throws(() => validate([step]), /Invalid control/);
 });

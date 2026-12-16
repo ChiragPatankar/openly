@@ -111,4 +111,4 @@ If a review appears, check the proposed input and the active app. **Allow once**
 
 After an input that should affect the screen, Openly checks for a visible response. If the screen stays the same it samples again, skips dependent steps and asks the model to inspect the new image. A changed image alone cannot prove that a payment, save or other operation succeeded. Check the result in the app.
 
-**Share control names with the model** in **Settings → Preferences** is optional. It can help distinguish similar targets. Check [what gets shared](../SECURITY.md#active-window-controls) before turning it on.
+With a local model (Ollama or LM Studio), Openly sends the model a numbered list of the buttons, links and tabs in the active window, and the model can answer “click control 12” instead of guessing a position. Small models are much better at picking from a list than at finding a spot in a screenshot. The list stays on your computer. For cloud connections, **Share control names with the model** in **Settings → Preferences** is optional. It can help distinguish similar targets. Check [what gets shared](../SECURITY.md#active-window-controls) before turning it on.

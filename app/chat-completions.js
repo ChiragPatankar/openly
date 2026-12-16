@@ -1,7 +1,7 @@
 const { Speech } = require("./speech");
 const { readMessage } = require("./chat-stream");
 const { instructions } = require("./realtime");
-const { tool, validate, LocalCommands, fragment } = require("./commands");
+const { tool, validate, LocalCommands, fragment, wake } = require("./commands");
 
 class ChatCompletions {
   constructor(key, callbacks, request = fetch) {
@@ -39,6 +39,11 @@ class ChatCompletions {
         text = await this.speech.transcript(audio, turn.signal, pending);
         if (turn.signal.aborted) return;
         if (!text) return this.done("Listening…");
+        // With the wake word on, speech not addressed to Openly is ignored.
+        if (this.wakeWord?.()) {
+          text = wake(text);
+          if (!text) return this.done("Listening…");
+        }
         const step = this.shortcuts.match(text, this.language);
         if (step) {
           const result = await this.act(validate([step]), true);
