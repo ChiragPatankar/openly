@@ -185,6 +185,28 @@ function wake(text) {
   if (!match) return null;
   return text.slice(match[0].length).trim() || null;
 }
+// People pause after a name ("Openly… close it"), and the pause ends the
+// utterance. "Openly" alone opens a short window for the next request.
+class WakeWord {
+  constructor(now = () => performance.now(), window = 6000) {
+    Object.assign(this, { now, window, until: 0 });
+  }
+  // The request to act on, "" after the name alone, or null to ignore.
+  filter(text) {
+    const request = wake(text);
+    if (request) {
+      this.until = 0;
+      return request;
+    }
+    if (typeof text === "string" && wakeWord.test(text)) {
+      this.until = this.now() + this.window;
+      return "";
+    }
+    const armed = this.now() < this.until;
+    this.until = 0;
+    return armed && typeof text === "string" && text.trim() ? text : null;
+  }
+}
 
 // Resolve a short follow-up only after a successful local scroll. Never infer
 // clicks, target coordinates, or a direction from a model's previous actions.
@@ -378,6 +400,7 @@ module.exports = {
   useInstalledApps,
   fragment,
   wake,
+  WakeWord,
   local,
   LocalCommands,
   programs,

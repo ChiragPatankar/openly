@@ -30,6 +30,7 @@ fs.writeFileSync(
     onboarded: true,
     language: process.env.VOICE_LANGUAGE || "auto",
     models: { ollama: "qwen3-vl:2b-instruct" },
+    wakeWord: process.env.VOICE_WAKE === "1",
   }),
 );
 require("../app/main");

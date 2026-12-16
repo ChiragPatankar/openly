@@ -38,12 +38,17 @@ class Speech {
     this.pending = null;
   }
   async transcript(audio, signal, pending) {
-    if (pending) {
-      const text = await pending.result;
-      signal.throwIfAborted();
-      if (text) return text;
+    const mine = (this.hearing = {});
+    try {
+      if (pending) {
+        const text = await pending.result;
+        signal.throwIfAborted();
+        if (text) return text;
+      }
+      return await this.recognize(audio, signal);
+    } finally {
+      if (this.hearing === mine) this.hearing = null;
     }
-    return this.recognize(audio, signal);
   }
   reset() {
     this.discardTranscript();
@@ -62,9 +67,13 @@ class Speech {
       if (this.parts.length > 14) this.parts.shift();
       this.loud = loud ? this.loud + 1 : 0;
       if (this.loud >= 4) {
+        // Speaking again while the last utterance is still being transcribed
+        // continues it: a pause mid-sentence, or after "Openly", must not drop
+        // the words before it. start() cancels that transcription.
+        const carry = this.hearing ? this.last : null;
         const prefix = this.parts;
         this.start();
-        this.parts = prefix;
+        this.parts = carry ? [carry, ...prefix] : prefix;
         this.active = true;
       }
     } else {
@@ -91,7 +100,8 @@ class Speech {
         // The submitted turn now owns cancellation of the local request.
         const pending = this.pending;
         this.pending = null;
-        const audio = wave(Buffer.concat(this.parts), this.rate);
+        this.last = Buffer.concat(this.parts);
+        const audio = wave(this.last, this.rate);
         this.reset();
         this.submit(audio, pending);
       }

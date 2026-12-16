@@ -92,7 +92,11 @@ app.whenReady().then(async () => {
     return done(items.length ? 0 : 1);
 
   const { width, height } = display.size;
-  const scale = Math.min(1, 1440 / Math.max(width, height));
+  const edge = Number(process.env.CONTROLS_EDGE) || 1440;
+  const scale = Math.min(1, edge / Math.max(width, height));
+  // A slightly different JPEG each time, so Ollama can't reuse the last
+  // image and every request pays the real cost of reading a new screen.
+  let shots = 0;
   const capture = async () => {
     const [source] = await desktopCapturer.getSources({
       types: ["screen"],
@@ -102,7 +106,8 @@ app.whenReady().then(async () => {
       },
     });
     return (
-      "data:image/jpeg;base64," + source.thumbnail.toJPEG(78).toString("base64")
+      "data:image/jpeg;base64," +
+      source.thumbnail.toJPEG(70 + (shots++ % 9)).toString("base64")
     );
   };
   const model = process.env.CONTROLS_MODEL || "qwen3-vl:2b-instruct";
@@ -176,7 +181,7 @@ app.whenReady().then(async () => {
   }
   const n = tasks.length;
   log(
-    `\nRESULT ${model}: screenshot only ${score.false[0]}/${n} (avg ${Math.round(score.false[1] / n)} ms), ` +
+    `\nRESULT ${model} at ${edge} px: screenshot only ${score.false[0]}/${n} (avg ${Math.round(score.false[1] / n)} ms), ` +
       `numbered controls ${score.true[0]}/${n} (avg ${Math.round(score.true[1] / n)} ms)`,
   );
   done(0);

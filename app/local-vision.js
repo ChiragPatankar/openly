@@ -1,4 +1,10 @@
-const { LocalCommands, validate, tool, fragment, wake } = require("./commands");
+const {
+  LocalCommands,
+  validate,
+  tool,
+  fragment,
+  WakeWord,
+} = require("./commands");
 const { instructions } = require("./realtime");
 
 const { Speech } = require("./speech");
@@ -133,7 +139,9 @@ class LocalVision {
         if (!text) return this.done("Listening…");
         // With the wake word on, speech not addressed to Openly is ignored.
         if (this.wakeWord?.()) {
-          text = wake(text);
+          this.wake ??= new WakeWord();
+          text = this.wake.filter(text);
+          if (text === "") return this.done("Listening for your request…");
           if (!text) return this.done("Listening…");
         }
         const step = this.shortcuts.match(text, this.language);

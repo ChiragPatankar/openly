@@ -156,3 +156,49 @@ test("a remote audio provider gets no speculative request", async () => {
   assert.equal(signals.length, 0);
   assert.deepEqual(actions, []);
 });
+
+test("speaking again during transcription continues the same utterance", async () => {
+  const { Speech } = require("../app/speech");
+  const submitted = [];
+  let starts = 0;
+  const speech = new Speech(
+    () => starts++,
+    (audio) =>
+      submitted.push(Buffer.from(audio.split(",")[1], "base64").length),
+    null,
+    16000,
+  );
+  let release;
+  speech.useLocalTranscription(
+    (_, signal) =>
+      new Promise((resolve, reject) => {
+        release = resolve;
+        signal.addEventListener("abort", () => reject(Error("aborted")));
+      }),
+  );
+  const block = (loud) => Buffer.alloc(640, loud ? 20 : 0);
+  const say = (n) => {
+    for (let i = 0; i < n; i++) speech.push(block(true));
+    for (let i = 0; i < 13; i++) speech.push(block(false));
+  };
+  say(10);
+  assert.equal(submitted.length, 1);
+  // Transcription of the first part is still running when speech resumes.
+  const controller = new AbortController();
+  const first = speech.transcript("clip", controller.signal).catch(() => null);
+  say(10);
+  assert.equal(submitted.length, 2);
+  assert.ok(submitted[1] > submitted[0] * 1.9, "second clip carries the first");
+  controller.abort();
+  await first;
+  // Once a transcript is done, new speech starts fresh.
+  const done = speech.transcript("clip", new AbortController().signal);
+  release("ok");
+  await done;
+  say(10);
+  assert.ok(
+    submitted[2] < submitted[1],
+    "nothing carried after a finished transcript",
+  );
+  assert.equal(starts, 3);
+});

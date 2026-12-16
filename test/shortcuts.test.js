@@ -423,3 +423,18 @@ test("the wake word strips Openly however speech recognition spells it", () => {
   ])
     assert.equal(wake(said), null, String(said));
 });
+
+test("Openly alone opens a short window for the next request", () => {
+  const { WakeWord } = require("../app/commands");
+  let now = 0;
+  const gate = new WakeWord(() => now);
+  assert.equal(gate.filter("close text edit"), null);
+  assert.equal(gate.filter("Openly."), "");
+  now += 5000;
+  assert.equal(gate.filter("Close text edit."), "Close text edit.");
+  assert.equal(gate.filter("close text edit"), null);
+  assert.equal(gate.filter("Hey Openly"), "");
+  now += 6000;
+  assert.equal(gate.filter("scroll down"), null);
+  assert.equal(gate.filter("Openly, scroll down"), "scroll down");
+});
