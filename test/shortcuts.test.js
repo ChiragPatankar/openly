@@ -1,6 +1,11 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { local, LocalCommands, validate } = require("../app/commands");
+const {
+  local,
+  LocalCommands,
+  validate,
+  useInstalledApps,
+} = require("../app/commands");
 const { chord } = require("../app/linux");
 const LocalVision = require("../app/local-vision");
 const { Vercel } = require("../app/vercel");
@@ -337,4 +342,40 @@ test("close any running app by the name said, but only from the local matcher", 
     action: "close",
     text: "calculator",
   });
+});
+
+test("open any installed Mac app by name; other words still go to the model", () => {
+  useInstalledApps(["WhatsApp", "Visual Studio Code", "Calculator"]);
+  const whatsapp = local("Open WhatsApp.", "en", "darwin");
+  assert.equal(whatsapp.action, "open");
+  assert.equal(whatsapp.text, "WhatsApp");
+  assert.deepEqual(validate([whatsapp]), [whatsapp]);
+  assert.equal(
+    local("open visual studio code", "en", "darwin").text,
+    "Visual Studio Code",
+  );
+  assert.deepEqual(local("open calculator", "en", "darwin"), {
+    action: "open",
+    text: "calculator",
+  });
+  for (const input of ["open youtube", "open worship"])
+    assert.equal(local(input, "en", "darwin"), undefined, input);
+  assert.deepEqual(local("open a new tab", "en", "darwin"), {
+    action: "press",
+    text: "primary+t",
+  });
+  assert.equal(local("open WhatsApp", "en", "win32"), undefined);
+  // A model cannot open apps outside the list.
+  assert.throws(
+    () => validate([{ action: "open", text: "WhatsApp" }]),
+    /Unsupported app/,
+  );
+
+  // "Close it" closes the app opened by name.
+  const commands = new LocalCommands();
+  commands.completed(whatsapp);
+  const close = commands.match("close it");
+  assert.equal(close.action, "close");
+  assert.equal(close.text, "WhatsApp");
+  assert.deepEqual(validate([close]), [close]);
 });

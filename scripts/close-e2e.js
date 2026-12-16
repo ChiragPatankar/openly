@@ -1,7 +1,7 @@
 // Opens TextEdit with a typed command, then closes it with "close it" and
-// "close textedit", then closes Chess, which is not on the built-in list, by
-// name. Uses only apps this test started: it stops at once if TextEdit or
-// Chess is already running. macOS only. Run through Launch Services so
+// "close textedit", then opens and closes Chess, which is not on the
+// built-in list, by name. Uses only apps this test started: it stops at
+// once if TextEdit or Chess is already running. macOS only. Run through Launch Services so
 // Electron's own permissions apply:
 //   open -n -W -a "$PWD/node_modules/electron/dist/Electron.app" \
 //     --args "$PWD/scripts/close-e2e.js"
@@ -81,9 +81,10 @@ app.whenReady().then(async () => {
   r = await say("close textedit", /Closed|still open|isn’t|Paused|Looking/);
   check(/TextEdit isn’t open/.test(r.s), "close textedit (not open)", r);
 
-  execFileSync("/usr/bin/open", ["-a", "Chess"]);
+  r = await say("Open Chess.", /Done|Could|Paused|Looking/);
   for (let i = 0; i < 50 && !running("Chess"); i++) await wait(100);
   await wait(1500);
+  check(running("Chess"), "open chess (not on the list)", r);
   r = await say("Close chess.", /Closed|still open|isn’t|won’t|Paused|Looking/);
   check(/Closed Chess/.test(r.s) && !running("Chess"), "close chess", r);
 

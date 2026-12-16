@@ -558,6 +558,14 @@ async function openProgram(name) {
     return;
   }
   if (linux) return driver.launch(name);
+  // An installed Mac app outside the list, found by the local matcher.
+  if (!Object.hasOwn(programs, name)) {
+    if (!mac) throw Error("Unsupported app");
+    await promisify(execFile)("/usr/bin/open", ["-a", name]).catch(() => {
+      throw Error(tr("Could not open {app}.", { app: name }));
+    });
+    return;
+  }
   const target = programs[name][mac ? 0 : 1];
   if (mac) await promisify(execFile)("/usr/bin/open", ["-a", target]);
   else if (target.endsWith(".exe"))
@@ -713,6 +721,26 @@ async function execute(steps, localOnly) {
         throw Error("Pointer outside the primary display.");
       s = { ...s, x, y };
     }
+    // A scroll goes to whatever is under the pointer. Right after the mic is
+    // clicked that is the island or the menu bar, and neither can scroll, so
+    // scroll the middle of the screen instead.
+    if (a === "scroll" && s.x == null) {
+      const area = primary().workArea;
+      const island = bar.isDestroyed() ? null : bar.getBounds();
+      const onIsland =
+        island &&
+        bar.isVisible() &&
+        last.x >= island.x &&
+        last.x < island.x + island.width &&
+        last.y >= island.y &&
+        last.y < island.y + island.height;
+      if (onIsland || last.y < area.y)
+        s = {
+          ...s,
+          x: ((area.x + area.width / 2 - bounds.x) * 1000) / bounds.width,
+          y: ((area.y + area.height / 2 - bounds.y) * 1000) / bounds.height,
+        };
+    }
     const before = localOnly ? {} : await guard.before(s, check);
     if (token !== epoch) throw Error("Cancelled");
     const verify = async () => {
@@ -800,7 +828,8 @@ async function execute(steps, localOnly) {
         );
         if (frames > 1) await delay(12);
       }
-      if (a.includes("click")) await delay(15);
+      // Let the system report the new position before checking for takeover.
+      if (pointerInput) await delay(15);
       if (
         a.includes("click") ||
         (a === "scroll" && process.platform === "win32")

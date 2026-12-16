@@ -49,8 +49,10 @@ function quartz() {
     point,
     "int",
   ]);
+  // The fixed-argument form. Through the variadic one the amount never
+  // arrived on Apple Silicon, so every scroll moved 0 pixels.
   const wheel = lib.func(
-    "void *CGEventCreateScrollWheelEvent(void *, int, uint32_t, ...)",
+    "void *CGEventCreateScrollWheelEvent2(void *, int, uint32_t, int32_t, int32_t, int32_t)",
   );
   const keyboard = lib.func(
     "void *CGEventCreateKeyboardEvent(void *, uint16_t, bool)",
@@ -88,7 +90,7 @@ function quartz() {
           emit(e);
         }
     },
-    scroll: (dy) => emit(wheel(null, 0, 1, "int", -dy)),
+    scroll: (dy) => emit(wheel(null, 0, 1, -dy, 0, 0)),
     key(code, down, mask) {
       const e = keyboard(null, code, down);
       flags(e, mask);

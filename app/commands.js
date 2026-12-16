@@ -1,3 +1,6 @@
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
 const { quickCommand } = require("./languages");
 const { shortcut } = require("./shortcuts");
 const folders = ["desktop", "downloads", "documents", "pictures", "videos"];
@@ -51,6 +54,36 @@ function appName(text) {
     return appName(name.slice(0, -1));
   return name;
 }
+// Mac apps installed in the usual folders, by a key without case, spaces or
+// marks, so "open whatsapp" finds WhatsApp.app. Read again after a minute.
+const appKey = (text) => text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+let installed = { at: -Infinity, apps: new Map() };
+function installedApp(name, now = Date.now()) {
+  if (installed.fixed !== true && now - installed.at > 60000) {
+    const apps = new Map();
+    for (const dir of [
+      "/Applications",
+      "/Applications/Utilities",
+      "/System/Applications",
+      "/System/Applications/Utilities",
+      path.join(os.homedir(), "Applications"),
+    ])
+      try {
+        for (const file of fs.readdirSync(dir))
+          if (file.endsWith(".app"))
+            apps.set(appKey(file.slice(0, -4)), file.slice(0, -4));
+      } catch {}
+    installed = { at: now, apps };
+  }
+  return installed.apps.get(appKey(name));
+}
+// Tests pass a fixed list instead of reading this computer's folders.
+function useInstalledApps(names) {
+  installed = {
+    fixed: true,
+    apps: new Map(names.map((n) => [appKey(n), n])),
+  };
+}
 // Marks a close request for an app outside the list, by the name the person
 // said. Only the local matcher sets it, so a model can never quit such apps.
 const byName = Symbol("byName");
@@ -98,6 +131,16 @@ function local(input, language, platform = process.platform) {
     (folders.includes(name) || (!open[2] && Object.hasOwn(programs, name)))
   )
     return { action: "open", text: name };
+  // Any other installed Mac app, by its own name. Anything else, such as a
+  // website, still goes to the model.
+  const wanted =
+    platform === "darwin" &&
+    /^open (?:(?:my|the) )?(.+?)(?: app)?$/u.exec(text)?.[1];
+  const found =
+    wanted && spokenApp.test(wanted) && !notApps.test(wanted)
+      ? installedApp(wanted)
+      : null;
+  if (found) return { action: "open", text: found, [byName]: true };
   const close =
     /^(?:close|quit|exit) (?:(?:my|the) )?([a-z]+(?: [a-z]+)??)(?: app)?$/.exec(
       text,
@@ -151,7 +194,11 @@ class LocalCommands {
       this.now() - this.opened.at < 600000 &&
       /^(?:close|quit|exit) (?:it|that|this)$/.test(spoken(input))
     )
-      return { action: "close", text: this.opened.name };
+      return {
+        action: "close",
+        text: this.opened.name,
+        ...(this.opened.byName ? { [byName]: true } : {}),
+      };
     if (
       previous &&
       this.now() - previous.at < 15000 &&
@@ -161,7 +208,9 @@ class LocalCommands {
     return local(input, language);
   }
   completed(step) {
-    if (step.action === "open" && closable(step.text))
+    if (step.action === "open" && step[byName])
+      this.opened = { at: this.now(), name: step.text, byName: true };
+    else if (step.action === "open" && closable(step.text))
       this.opened = { at: this.now(), name: appName(step.text) };
     if (step.action === "close") this.opened = null;
     if (step.action === "scroll" && step.dy)
@@ -243,6 +292,7 @@ function validate(steps) {
       (typeof s.text !== "string" || !s.text || s.text.length > 5000)
     )
       throw Error("Invalid text");
+    if (a === "open" && s[byName]) continue;
     if (a === "open") {
       const name = appName(s.text);
       if (!appNames.includes(name)) throw Error("Unsupported app");
@@ -282,6 +332,7 @@ function validate(steps) {
 }
 module.exports = {
   internal,
+  useInstalledApps,
   fragment,
   local,
   LocalCommands,
