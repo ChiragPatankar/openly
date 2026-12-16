@@ -30,6 +30,9 @@ const aliases = {
   "system preferences": "settings",
   "photo booth": "camera",
   "apple music": "music",
+  "text edit": "textedit",
+  "note pad": "notepad",
+  calc: "calculator",
 };
 // "Chrome", "Google Chrome.app" and "Safari" mean listed programs.
 function appName(text) {
@@ -40,6 +43,11 @@ function appName(text) {
     .replace(/\.app$/, "");
   return Object.hasOwn(aliases, name) ? aliases[name] : name;
 }
+// Quitting the file manager only restarts it.
+const closable = (text) => {
+  const name = appName(text);
+  return Object.hasOwn(programs, name) && name !== "files";
+};
 // Every desktop driver accepts these chords.
 const chordPattern =
   "(?:(?:primary|ctrl|alt|shift|meta)\\s*\\+\\s*){0,4}(?:[a-z0-9,./=[\\]-]|space|enter|tab|escape|backspace|delete|home|end|left|right|up|down|pageup|pagedown)";
@@ -66,13 +74,22 @@ function local(input, language, platform = process.platform) {
       ...(/^label$/i.test(literal[1]) ? { x: 500, y: 400 } : {}),
     };
   const text = spoken(input);
-  const open = /^open (?:(?:my|the) )?([a-z]+)( folder)?$/.exec(text);
+  const open =
+    /^open (?:(?:my|the) )?([a-z]+(?: [a-z]+)??)( folder)?(?: app)?$/.exec(
+      text,
+    );
+  const name = open && appName(open[1]);
   if (
     open &&
-    (folders.includes(open[1]) ||
-      (!open[2] && Object.hasOwn(programs, open[1])))
+    (folders.includes(name) || (!open[2] && Object.hasOwn(programs, name)))
   )
-    return { action: "open", text: open[1] };
+    return { action: "open", text: name };
+  const close =
+    /^(?:close|quit|exit) (?:(?:my|the) )?([a-z]+(?: [a-z]+)??)(?: app)?$/.exec(
+      text,
+    );
+  if (close && closable(close[1]))
+    return { action: "close", text: appName(close[1]) };
   const step = shortcut(text, platform);
   if (step) return step;
   // Keep punctuation keys (press primary+.) intact.
@@ -97,6 +114,14 @@ class LocalCommands {
   match(input, language) {
     const previous = this.previous;
     this.reset();
+    // "Close it" means the program Openly opened most recently, never
+    // whatever happens to be in front.
+    if (
+      this.opened &&
+      this.now() - this.opened.at < 600000 &&
+      /^(?:close|quit|exit) (?:it|that|this)$/.test(spoken(input))
+    )
+      return { action: "close", text: this.opened.name };
     if (
       previous &&
       this.now() - previous.at < 15000 &&
@@ -106,12 +131,16 @@ class LocalCommands {
     return local(input, language);
   }
   completed(step) {
+    if (step.action === "open" && closable(step.text))
+      this.opened = { at: this.now(), name: appName(step.text) };
+    if (step.action === "close") this.opened = null;
     if (step.action === "scroll" && step.dy)
       this.previous = { at: this.now(), direction: Math.sign(step.dy) };
   }
 }
 const actions = [
   "open",
+  "close",
   "move",
   "click",
   "double_click",
@@ -180,7 +209,7 @@ function validate(steps) {
     if (!s || !actions.includes(s.action)) throw Error("Unsupported action");
     const { action: a, x, y, w, h } = s;
     if (
-      ["open", "type", "press", "label"].includes(a) &&
+      ["open", "close", "type", "press", "label"].includes(a) &&
       (typeof s.text !== "string" || !s.text || s.text.length > 5000)
     )
       throw Error("Invalid text");
@@ -188,6 +217,10 @@ function validate(steps) {
       const name = appName(s.text);
       if (!appNames.includes(name)) throw Error("Unsupported app");
       s.text = name;
+    }
+    if (a === "close") {
+      if (!closable(s.text)) throw Error("Unsupported app");
+      s.text = appName(s.text);
     }
     if (a === "press" && !chordOnly.test(s.text.trim()))
       throw Error("Unsupported shortcut");

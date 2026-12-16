@@ -26,7 +26,9 @@ if pgrep -f "^$binary\$" >/dev/null; then
 fi
 : >"$log"
 echo "Starting the app. Logs: $log (Ctrl+C here stops following them; quit from the menu bar icon)"
-open -n -a "$app" --stdout "$log" --stderr "$log" --args "$root"
+# OPENLY_DEBUG=1 npm run start:mac logs what Openly heard and showed.
+open -n -a "$app" --stdout "$log" --stderr "$log" \
+  --env "OPENLY_DEBUG=${OPENLY_DEBUG:-0}" --args "$root"
 for _ in $(seq 40); do
   pgrep -f "^$binary\$" >/dev/null && break
   sleep 0.1

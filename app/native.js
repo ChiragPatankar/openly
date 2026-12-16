@@ -63,6 +63,7 @@ function quartz() {
     "void CGEventSetIntegerValueField(void *, int, int64_t)",
   );
   const post = lib.func("void CGEventPost(int, void *)");
+  const postTo = lib.func("void CGEventPostToPid(int, void *)");
   const release = lib.func("void CFRelease(void *)");
   const idle = lib.func(
     "double CGEventSourceSecondsSinceLastEventType(int, uint32_t)",
@@ -92,6 +93,16 @@ function quartz() {
       const e = keyboard(null, code, down);
       flags(e, mask);
       emit(e);
+    },
+    // Command-Q delivered to one process only, so it can never quit whichever
+    // app happens to be in front. Apps still ask about unsaved work.
+    quit(pid) {
+      for (const down of [true, false]) {
+        const e = keyboard(null, 12, down);
+        flags(e, 0x100000);
+        postTo(pid, e);
+        release(e);
+      }
     },
     type(value) {
       for (const chunk of value.match(/.{1,12}/gsu) || []) {

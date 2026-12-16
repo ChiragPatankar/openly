@@ -5,6 +5,7 @@ const {
   verifyOllama,
   discover,
   transcribe,
+  spokenLanguages,
 } = require("../app/local-services");
 
 const ok = (data) => ({ ok: true, json: async () => data });
@@ -74,4 +75,41 @@ test("transcribe reports clean errors on JSON null and non-JSON 200 responses", 
     ),
     /Local speech recognition failed/,
   );
+});
+
+test("auto-detect retranscribes a guess outside the computer's languages", async () => {
+  const sent = [];
+  const whisper = async (_, { body }) => {
+    const lang = body.get("language");
+    sent.push(lang + ":" + body.get("response_format"));
+    return lang === "auto"
+      ? ok({ text: "苦労したのクレート", language_probabilities: { ja: 0.6 } })
+      : ok({ text: " Close the calculator." });
+  };
+  const signal = new AbortController().signal;
+  spokenLanguages(["en-US", "en"]);
+  try {
+    assert.equal(
+      await transcribe(wav, whisper, signal, "auto"),
+      "Close the calculator",
+    );
+    assert.deepEqual(sent, ["auto:verbose_json", "en:json"]);
+
+    // A language the owner reads is kept, with no second request.
+    spokenLanguages(["en-US", "ja-JP"]);
+    sent.length = 0;
+    assert.equal(
+      await transcribe(wav, whisper, signal, "auto"),
+      "苦労したのクレート",
+    );
+    assert.deepEqual(sent, ["auto:verbose_json"]);
+
+    // A chosen language is never second-guessed.
+    spokenLanguages(["en-US"]);
+    sent.length = 0;
+    await transcribe(wav, whisper, signal, "ja");
+    assert.deepEqual(sent, ["ja:json"]);
+  } finally {
+    spokenLanguages([]);
+  }
 });

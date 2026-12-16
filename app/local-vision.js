@@ -124,6 +124,8 @@ class LocalVision {
         this.arm();
         this.status("Transcribing locally…");
         text = await this.speech.transcript(audio, signal, pending);
+        if (process.env.OPENLY_DEBUG === "1")
+          console.log("[heard] " + JSON.stringify(text));
         if (signal.aborted) return;
         if (!text) return this.done("Listening…");
         const step = this.shortcuts.match(text, this.language);

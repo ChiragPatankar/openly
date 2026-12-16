@@ -235,3 +235,48 @@ test("open still rejects web addresses and anything unlisted", () => {
       text,
     );
 });
+
+test("close named programs, and 'close it' only after Openly opened one", () => {
+  for (const [input, name] of [
+    ["Close calculator.", "calculator"],
+    ["close the calculator", "calculator"],
+    ["Quit Google Chrome", "chrome"],
+    ["Hey Openly, close Safari please", "browser"],
+    ["exit the notes app", "notes"],
+    ["Close text edit.", "textedit"],
+  ])
+    assert.deepEqual(local(input), { action: "close", text: name }, input);
+  for (const input of ["close files", "close finder", "close tab", "close it"])
+    assert.equal(local(input)?.action === "close", false, input);
+
+  let now = 0;
+  const commands = new LocalCommands(() => now);
+  assert.equal(commands.match("close it")?.action === "close", false);
+  commands.completed({ action: "open", text: "calculator" });
+  assert.deepEqual(commands.match("Close it."), {
+    action: "close",
+    text: "calculator",
+  });
+  commands.completed({ action: "close", text: "calculator" });
+  assert.equal(commands.match("close it")?.action === "close", false);
+  commands.completed({ action: "open", text: "notes" });
+  now = 11 * 60000;
+  assert.equal(commands.match("close it")?.action === "close", false);
+
+  assert.deepEqual(validate([{ action: "close", text: "Calculator" }]), [
+    { action: "close", text: "calculator" },
+  ]);
+  assert.throws(() => validate([{ action: "close", text: "files" }]));
+  assert.throws(() => validate([{ action: "close", text: "Terminal" }]));
+});
+
+test("open accepts spoken two-word names", () => {
+  for (const [input, name] of [
+    ["Open Google Chrome", "chrome"],
+    ["open text edit", "textedit"],
+    ["open the calculator app", "calculator"],
+    ["open my downloads folder", "downloads"],
+  ])
+    assert.deepEqual(local(input), { action: "open", text: name }, input);
+  assert.equal(local("open the pod bay doors"), undefined);
+});

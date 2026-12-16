@@ -46,6 +46,7 @@ const {
   localSetup,
   endpoint,
   transcribe,
+  spokenLanguages,
 } = require("./local-services");
 const { wave } = require("./speech");
 // Load the local vision model before it's needed, so the first request
@@ -199,7 +200,13 @@ let config = {},
   shortcut;
 const ui = (name, data) =>
   bar && !bar.isDestroyed() && bar.webContents.send("ui", name, data);
-const status = (text) => ui("status", text);
+// OPENLY_DEBUG=1 writes every message the island shows to the log, which
+// helps trace why a command did nothing. Off by default.
+const debug = process.env.OPENLY_DEBUG === "1";
+const status = (text) => {
+  if (debug && text) console.log("[status] " + text);
+  ui("status", text);
+};
 const primary = () => screen.getPrimaryDisplay();
 const apiKey = () => readKey(provider(), config, safeStorage);
 const guard = new Guard({
@@ -567,6 +574,51 @@ async function openProgram(name) {
     });
   else await shell.openExternal(target);
 }
+// Windows process names for programs that can be closed by name.
+const windowsImages = {
+  calculator: "CalculatorApp.exe",
+  notes: "notepad.exe",
+  notepad: "notepad.exe",
+  textedit: "notepad.exe",
+  chrome: "chrome.exe",
+  spotify: "Spotify.exe",
+  slack: "slack.exe",
+};
+// Asks a program to quit the way its own Quit command does, so it can still
+// ask about unsaved work. Returns a message when there was nothing to close.
+async function closeProgram(name) {
+  const label = programs[name][0];
+  if (mac) {
+    const { stdout } = await promisify(execFile)("/usr/bin/lsappinfo", [
+      "info",
+      "-only",
+      "pid",
+      label,
+    ]);
+    const pid = Number(/"?pid"?\s*=\s*(\d+)/.exec(stdout)?.[1]);
+    if (!pid) return tr("{app} isn’t open", { app: label });
+    driver.quit(pid);
+    for (let i = 0; i < 30; i++) {
+      await delay(100);
+      try {
+        process.kill(pid, 0);
+      } catch {
+        return tr("Closed {app}", { app: label });
+      }
+    }
+    return tr("{app} is still open. It may be asking to save.", {
+      app: label,
+    });
+  }
+  const image = windowsImages[name];
+  if (process.platform !== "win32" || !image)
+    throw Error(tr("Openly can’t close {app} here yet.", { app: label }));
+  // Without /F, taskkill sends the same close request as the window's X.
+  await promisify(execFile)("taskkill", ["/IM", image]).catch(() => {
+    throw Error(tr("{app} isn’t open", { app: label }));
+  });
+  return tr("Closed {app}", { app: label });
+}
 let executing;
 async function act(steps, localOnly = false) {
   if (teacher?.handles(steps)) {
@@ -612,7 +664,7 @@ async function execute(steps, localOnly) {
     if (token !== epoch) throw Error("Cancelled");
     const pointerInput = a.includes("click") || a === "scroll";
     let observed;
-    if (!["label", "line", "box", "open", "record"].includes(a))
+    if (!["label", "line", "box", "open", "close", "record"].includes(a))
       observed = await check();
     status(tr(a.replaceAll("_", " ") + "…"));
     // Approval may move the pointer. Preserve the original destination for
@@ -674,6 +726,12 @@ async function execute(steps, localOnly) {
     if (a === "open") {
       await openProgram(s.text);
       if (!localOnly) await delay(220);
+      await verify();
+      if (guard.unverified) break;
+      continue;
+    }
+    if (a === "close") {
+      result = await closeProgram(s.text);
       await verify();
       if (guard.unverified) break;
       continue;
@@ -1032,7 +1090,8 @@ ipcMain.on("command", async (_, input) => {
     if (token !== epoch) return;
 
     if (step) {
-      if (!["label", "open", "record"].includes(step.action)) await delay(35);
+      if (!["label", "open", "close", "record"].includes(step.action))
+        await delay(35);
       if (token !== epoch) return;
       const result = await act([step], true);
       if (token === epoch) {
@@ -1112,6 +1171,7 @@ if (!app.requestSingleInstanceLock() || process.argv.includes("--stop"))
 else
   app.whenReady().then(() => {
     locale = language(app.getPreferredSystemLanguages()[0] || app.getLocale());
+    spokenLanguages([...app.getPreferredSystemLanguages(), app.getLocale()]);
     configPath = path.join(app.getPath("userData"), "preferences.json");
     // Openly was built from Opensky. Bring over settings and skills from a
     // copy that ran under the old name, once, and never overwrite.
@@ -1235,9 +1295,15 @@ else
         if (!bar.isDestroyed()) bar.hide();
       } else show();
     });
-    screen.on("display-metrics-changed", () => {
+    screen.on("display-metrics-changed", (_, display, changed = []) => {
       if (bar.isDestroyed()) return;
-      if (busy || reviewing()) stop(tr("Display changed. Ask again."));
+      // The work area alone changes when the Dock or menu bar appears; the
+      // screen positions an action relies on stay the same.
+      const moved = changed.some((m) =>
+        ["bounds", "scaleFactor", "rotation"].includes(m),
+      );
+      if (moved && (busy || reviewing()))
+        stop(tr("Display changed. Ask again."));
       position(bar.getBounds().height);
     });
     bar.once("ready-to-show", show);

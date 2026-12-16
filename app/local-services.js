@@ -167,40 +167,63 @@ const vocabulary = {
   ja: "デスクトップ、電卓、ブラウザ、メール、設定、カレンダー。",
   ko: "데스크톱, 계산기, 브라우저, 메일, 설정, 달력.",
 };
+// Languages this computer's owner reads, as Whisper codes. On "auto", a short
+// clip can be heard as an unrelated language ("close the calculator" came
+// back as Japanese), so a guess outside this list is transcribed again.
+let spoken = [];
+function spokenLanguages(list = []) {
+  spoken = [
+    ...new Set(list.map(whisperLanguage).filter((c) => c && c !== "auto")),
+  ];
+}
 async function transcribe(wav, request, signal, language) {
   const token = whisperLanguage(language);
   if (!token)
     throw Error(
       "Whisper has no speech model for this language. Type a command or choose another connection.",
     );
-  const form = new FormData();
-  form.append(
-    "file",
-    new Blob([Buffer.from(wav.split(",")[1], "base64")], { type: "audio/wav" }),
-    "command.wav",
-  );
-  form.append("response_format", "json");
-  form.append("temperature", "0");
-  form.append("language", token);
-  form.append("translate", "false");
-  const hint = vocabulary[token];
-  if (hint) form.append("prompt", hint);
-  const res = await request(endpoint("whisper") + "/inference", {
-    method: "POST",
-    body: form,
-    redirect: "error",
-    signal: AbortSignal.any([signal, AbortSignal.timeout(30000)]),
-  }).catch((error) => {
-    if (error.message !== "fetch failed") throw error;
-    throw Error(
-      "Local Whisper disconnected. Restart whisper-server and try again.",
+  const audio = Buffer.from(wav.split(",")[1], "base64");
+  const send = async (lang, format) => {
+    const form = new FormData();
+    form.append(
+      "file",
+      new Blob([audio], { type: "audio/wav" }),
+      "command.wav",
     );
-  });
-  if (!res.ok)
-    throw Error("Local speech recognition failed. Check whisper-server.");
-  const data = await res.json().catch(() => {
-    throw Error("Local speech recognition failed. Check whisper-server.");
-  });
+    form.append("response_format", format);
+    form.append("temperature", "0");
+    form.append("language", lang);
+    form.append("translate", "false");
+    const hint = vocabulary[lang];
+    if (hint) form.append("prompt", hint);
+    const res = await request(endpoint("whisper") + "/inference", {
+      method: "POST",
+      body: form,
+      redirect: "error",
+      signal: AbortSignal.any([signal, AbortSignal.timeout(30000)]),
+    }).catch((error) => {
+      if (error.message !== "fetch failed") throw error;
+      throw Error(
+        "Local Whisper disconnected. Restart whisper-server and try again.",
+      );
+    });
+    if (!res.ok)
+      throw Error("Local speech recognition failed. Check whisper-server.");
+    return res.json().catch(() => {
+      throw Error("Local speech recognition failed. Check whisper-server.");
+    });
+  };
+  let lang = token;
+  let data = await send(token, token === "auto" ? "verbose_json" : "json");
+  if (token === "auto" && spoken.length) {
+    const odds = Object.entries(data?.language_probabilities || {});
+    const heard = odds.sort((a, b) => b[1] - a[1])[0]?.[0];
+    if (heard && !spoken.includes(heard)) {
+      lang = spoken[0];
+      data = await send(lang, "json");
+    }
+  }
+  const hint = vocabulary[lang];
   const text = data?.text;
   if (typeof text !== "string") throw Error("Missing local transcript.");
   const trimmed = text
@@ -224,4 +247,5 @@ module.exports = {
   studioModel,
   verifyOllama,
   transcribe,
+  spokenLanguages,
 };

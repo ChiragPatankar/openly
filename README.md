@@ -30,16 +30,16 @@
 
 ## How it works
 
-| You say or type                                       | Openly                                                                                                                     |
-| ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `watch me` (or `watch me do weekly report`)           | Starts watching. Each click gets a numbered marker.                                                                        |
-| `done`                                                | Opens a review window: delete or reorder steps, add typing, keys or waits, name the skill.                                 |
-| `do weekly report` (or just `weekly report`)          | Asks once, then replays it step by step.                                                                                   |
-| `do send report to Alex`                              | Runs a skill with a blank. Name it `send report to {person}` and type `Hi {person}` in a step, and Openly fills in “Alex”. |
-| `show me weekly report`                               | A dry run: labels each step’s button on screen and lists the steps, without clicking or typing anything.                   |
-| `list my skills` · `forget weekly report`             | Manages saved skills.                                                                                                      |
-| `scroll down` · `open calculator` · `press primary+t` | Built-in commands. Instant, no model needed.                                                                               |
-| `what does this error mean?`                          | Sends a screenshot to your **local** vision model.                                                                         |
+| You say or type                                                    | Openly                                                                                                                     |
+| ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| `watch me` (or `watch me do weekly report`)                        | Starts watching. Each click gets a numbered marker.                                                                        |
+| `done`                                                             | Opens a review window: delete or reorder steps, add typing, keys or waits, name the skill.                                 |
+| `do weekly report` (or just `weekly report`)                       | Asks once, then replays it step by step.                                                                                   |
+| `do send report to Alex`                                           | Runs a skill with a blank. Name it `send report to {person}` and type `Hi {person}` in a step, and Openly fills in “Alex”. |
+| `show me weekly report`                                            | A dry run: labels each step’s button on screen and lists the steps, without clicking or typing anything.                   |
+| `list my skills` · `forget weekly report`                          | Manages saved skills.                                                                                                      |
+| `scroll down` · `open calculator` · `close it` · `press primary+t` | Built-in commands. Instant, no model needed.                                                                               |
+| `what does this error mean?`                                       | Sends a screenshot to your **local** vision model.                                                                         |
 
 **Blanks.** Put a word in braces in a skill's name, like `send report to {person}`, and use the same `{person}` in a typing step. Say “do send report to Alex” and it types “Alex” there. Up to five blanks per skill, and capitals are kept as you say them.
 
