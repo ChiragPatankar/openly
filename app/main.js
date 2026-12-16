@@ -584,30 +584,66 @@ const windowsImages = {
   spotify: "Spotify.exe",
   slack: "slack.exe",
 };
+const appKey = (text) => text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+// Quitting these only restarts them or ends the session, or stops Openly.
+const keepOpen = new Set([
+  "finder",
+  "dock",
+  "loginwindow",
+  "systemuiserver",
+  "openly",
+  "electron",
+]);
+// Finds a running Mac app by the name people see. Launch Services lists
+// "Google Chrome" as Google_Chrome, and some apps hide marks in their names.
+async function runningApp(name) {
+  const run = promisify(execFile);
+  const pidOf = async (id) =>
+    Number(
+      /"?pid"?\s*=\s*(\d+)/.exec(
+        (await run("/usr/bin/lsappinfo", ["info", "-only", "pid", id])).stdout,
+      )?.[1],
+    );
+  const { stdout } = await run("/usr/bin/lsappinfo", ["visibleProcessList"]);
+  for (const [, id, raw] of stdout.matchAll(
+    /(ASN:0x[0-9a-f]+-0x[0-9a-f]+)-"([^"]*)"/gi,
+  )) {
+    const label = raw
+      .replace(/_/g, " ")
+      .replace(/[\u200e\u200f]/g, "")
+      .trim();
+    if (appKey(label) !== appKey(name)) continue;
+    const pid = await pidOf(id);
+    if (pid) return { pid, label };
+  }
+  // Hidden apps are not in the visible list.
+  const pid = await pidOf(name);
+  return pid ? { pid, label: name } : null;
+}
 // Asks a program to quit the way its own Quit command does, so it can still
 // ask about unsaved work. Returns a message when there was nothing to close.
 async function closeProgram(name) {
-  const label = programs[name][0];
+  const listed = Object.hasOwn(programs, name);
+  const label = listed
+    ? programs[name][0]
+    : name.replace(/^./, (c) => c.toUpperCase());
   if (mac) {
-    const { stdout } = await promisify(execFile)("/usr/bin/lsappinfo", [
-      "info",
-      "-only",
-      "pid",
-      label,
-    ]);
-    const pid = Number(/"?pid"?\s*=\s*(\d+)/.exec(stdout)?.[1]);
-    if (!pid) return tr("{app} isn’t open", { app: label });
+    const found = await runningApp(label);
+    if (!found) return tr("{app} isn’t open", { app: label });
+    const { pid } = found;
+    if (keepOpen.has(appKey(found.label)) || pid === process.pid)
+      throw Error(tr("Openly won’t quit {app}.", { app: found.label }));
     driver.quit(pid);
     for (let i = 0; i < 30; i++) {
       await delay(100);
       try {
         process.kill(pid, 0);
       } catch {
-        return tr("Closed {app}", { app: label });
+        return tr("Closed {app}", { app: found.label });
       }
     }
     return tr("{app} is still open. It may be asking to save.", {
-      app: label,
+      app: found.label,
     });
   }
   const image = windowsImages[name];

@@ -280,3 +280,36 @@ test("open accepts spoken two-word names", () => {
     assert.deepEqual(local(input), { action: "open", text: name }, input);
   assert.equal(local("open the pod bay doors"), undefined);
 });
+
+test("close any running app by the name said, but only from the local matcher", () => {
+  const whatsapp = local("Close WhatsApp.");
+  assert.equal(whatsapp.action, "close");
+  assert.equal(whatsapp.text, "whatsapp");
+  assert.deepEqual(validate([whatsapp]), [whatsapp]);
+  assert.equal(local("quit the zoom app").text, "zoom");
+  // The same request from a model is refused: it carries no local marker.
+  assert.throws(
+    () => validate(JSON.parse(JSON.stringify([whatsapp]))),
+    /Unsupported app/,
+  );
+  for (const input of [
+    "close it",
+    "close all windows",
+    "exit full screen",
+    "close the door please",
+    "close files",
+  ])
+    assert.notEqual(local(input)?.action, "close", input);
+  assert.deepEqual(local("close this tab"), {
+    action: "press",
+    text: "primary+w",
+  });
+  assert.deepEqual(local("Open calculators"), {
+    action: "open",
+    text: "calculator",
+  });
+  assert.deepEqual(local("close calculators"), {
+    action: "close",
+    text: "calculator",
+  });
+});

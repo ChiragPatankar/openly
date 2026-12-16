@@ -41,8 +41,22 @@ function appName(text) {
     .toLowerCase()
     .replace(/\s+/g, " ")
     .replace(/\.app$/, "");
-  return Object.hasOwn(aliases, name) ? aliases[name] : name;
+  if (Object.hasOwn(aliases, name)) return aliases[name];
+  // Whisper often adds a plural: "open calculators".
+  const known = (n) =>
+    Object.hasOwn(programs, n) ||
+    folders.includes(n) ||
+    Object.hasOwn(aliases, n);
+  if (!known(name) && name.endsWith("s") && known(name.slice(0, -1)))
+    return appName(name.slice(0, -1));
+  return name;
 }
+// Marks a close request for an app outside the list, by the name the person
+// said. Only the local matcher sets it, so a model can never quit such apps.
+const byName = Symbol("byName");
+const spokenApp = /^[\p{L}\p{N}][\p{L}\p{N}'&.]*(?: [\p{L}\p{N}'&.]+){0,2}$/u;
+const notApps =
+  /\b(?:it|that|this|these|them|tabs?|windows?|everything|all|door|screen|fullscreen|mode|menu|dialog|popup)\b/;
 // Quitting the file manager only restarts it.
 const closable = (text) => {
   const name = appName(text);
@@ -90,6 +104,16 @@ function local(input, language, platform = process.platform) {
     );
   if (close && closable(close[1]))
     return { action: "close", text: appName(close[1]) };
+  const other = /^(?:close|quit|exit) (?:(?:my|the) )?(.+?)(?: app)?$/u.exec(
+    text,
+  )?.[1];
+  if (
+    other &&
+    spokenApp.test(other) &&
+    !notApps.test(other) &&
+    !Object.hasOwn(programs, appName(other))
+  )
+    return { action: "close", text: other, [byName]: true };
   const step = shortcut(text, platform);
   if (step) return step;
   // Keep punctuation keys (press primary+.) intact.
@@ -219,6 +243,7 @@ function validate(steps) {
       s.text = name;
     }
     if (a === "close") {
+      if (s[byName] && spokenApp.test(s.text)) continue;
       if (!closable(s.text)) throw Error("Unsupported app");
       s.text = appName(s.text);
     }

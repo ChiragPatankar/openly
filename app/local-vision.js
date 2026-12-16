@@ -121,7 +121,8 @@ class LocalVision {
     const { signal } = round;
     try {
       if (audio) {
-        this.arm();
+        // Nothing has looked at the screen yet, so moving the mouse while
+        // the words are transcribed changes nothing. Watch from "Looking…".
         this.status("Transcribing locally…");
         text = await this.speech.transcript(audio, signal, pending);
         if (process.env.OPENLY_DEBUG === "1")

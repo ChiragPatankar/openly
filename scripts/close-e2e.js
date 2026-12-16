@@ -1,6 +1,7 @@
 // Opens TextEdit with a typed command, then closes it with "close it" and
-// "close textedit". Uses only a TextEdit this test started: it stops at once
-// if TextEdit is already running. macOS only. Run through Launch Services so
+// "close textedit", then closes Chess, which is not on the built-in list, by
+// name. Uses only apps this test started: it stops at once if TextEdit or
+// Chess is already running. macOS only. Run through Launch Services so
 // Electron's own permissions apply:
 //   open -n -W -a "$PWD/node_modules/electron/dist/Electron.app" \
 //     --args "$PWD/scripts/close-e2e.js"
@@ -21,16 +22,16 @@ const done = (code) => {
 };
 setTimeout(() => (log("FAIL timeout"), done(1)), 60000).unref();
 
-const running = () => {
+const running = (name = "TextEdit") => {
   try {
-    execFileSync("/usr/bin/pgrep", ["-x", "TextEdit"]);
+    execFileSync("/usr/bin/pgrep", ["-x", name]);
     return true;
   } catch {
     return false;
   }
 };
-if (running()) {
-  log("SKIP TextEdit is already open, and this test only closes its own.");
+if (running() || running("Chess")) {
+  log("SKIP TextEdit or Chess is already open; this test only closes its own.");
   done(2);
 }
 
@@ -80,9 +81,16 @@ app.whenReady().then(async () => {
   r = await say("close textedit", /Closed|still open|isn’t|Paused|Looking/);
   check(/TextEdit isn’t open/.test(r.s), "close textedit (not open)", r);
 
-  if (running())
-    try {
-      execFileSync("/usr/bin/killall", ["TextEdit"]);
-    } catch {}
+  execFileSync("/usr/bin/open", ["-a", "Chess"]);
+  for (let i = 0; i < 50 && !running("Chess"); i++) await wait(100);
+  await wait(1500);
+  r = await say("Close chess.", /Closed|still open|isn’t|won’t|Paused|Looking/);
+  check(/Closed Chess/.test(r.s) && !running("Chess"), "close chess", r);
+
+  for (const name of ["TextEdit", "Chess"])
+    if (running(name))
+      try {
+        execFileSync("/usr/bin/killall", [name]);
+      } catch {}
   done(lines.some((l) => l.startsWith("FAIL")) ? 1 : 0);
 });

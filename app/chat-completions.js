@@ -33,7 +33,8 @@ class ChatCompletions {
     this.turn = turn;
     try {
       if (audio && this.speech.recognize) {
-        this.arm();
+        // Nothing has looked at the screen yet, so moving the mouse while
+        // the words are transcribed changes nothing. Watch from "Looking…".
         this.status("Transcribing locally…");
         text = await this.speech.transcript(audio, turn.signal, pending);
         if (turn.signal.aborted) return;

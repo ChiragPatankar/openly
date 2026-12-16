@@ -172,9 +172,12 @@ const vocabulary = {
 // back as Japanese), so a guess outside this list is transcribed again.
 let spoken = [];
 function spokenLanguages(list = []) {
-  spoken = [
-    ...new Set(list.map(whisperLanguage).filter((c) => c && c !== "auto")),
-  ];
+  // Systems report regional tags such as en-US; Whisper knows only "en".
+  const code = (tag) =>
+    [tag, String(tag).split(/[-_]/)[0]]
+      .map(whisperLanguage)
+      .find((c) => c && c !== "auto");
+  spoken = [...new Set(list.map(code).filter(Boolean))];
 }
 async function transcribe(wav, request, signal, language) {
   const token = whisperLanguage(language);
@@ -231,7 +234,7 @@ async function transcribe(wav, request, signal, language) {
     .replace(/[.!?。]+$/u, "")
     .trim();
   if (hint && hint.replace(/[.。]+$/u, "") === trimmed) return "";
-  return /^(?:\[.*\]|\(.*\)|♪.*|you|thank you|thanks for watching)$/i.test(
+  return /^(?:\[.*\]|\(.*\)|\*.*\*|♪.*|you|thank you|thanks for watching)$/i.test(
     trimmed,
   )
     ? ""

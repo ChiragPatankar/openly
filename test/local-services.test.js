@@ -87,7 +87,7 @@ test("auto-detect retranscribes a guess outside the computer's languages", async
       : ok({ text: " Close the calculator." });
   };
   const signal = new AbortController().signal;
-  spokenLanguages(["en-US", "en"]);
+  spokenLanguages(["en-US"]);
   try {
     assert.equal(
       await transcribe(wav, whisper, signal, "auto"),
@@ -96,7 +96,7 @@ test("auto-detect retranscribes a guess outside the computer's languages", async
     assert.deepEqual(sent, ["auto:verbose_json", "en:json"]);
 
     // A language the owner reads is kept, with no second request.
-    spokenLanguages(["en-US", "ja-JP"]);
+    spokenLanguages(["en_US", "ja-JP"]);
     sent.length = 0;
     assert.equal(
       await transcribe(wav, whisper, signal, "auto"),
@@ -112,4 +112,14 @@ test("auto-detect retranscribes a guess outside the computer's languages", async
   } finally {
     spokenLanguages([]);
   }
+});
+
+test("sound descriptions are not commands", async () => {
+  const signal = new AbortController().signal;
+  for (const text of ["*sad sound*", "[Music]", "(coughs)"])
+    assert.equal(
+      await transcribe(wav, async () => ok({ text }), signal, "en"),
+      "",
+      text,
+    );
 });
