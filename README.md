@@ -30,16 +30,17 @@
 
 ## How it works
 
-| You say or type                                                    | Openly                                                                                                                     |
-| ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| `watch me` (or `watch me do weekly report`)                        | Starts watching. Each click gets a numbered marker.                                                                        |
-| `done`                                                             | Opens a review window: delete or reorder steps, add typing, keys or waits, name the skill.                                 |
-| `do weekly report` (or just `weekly report`)                       | Asks once, then replays it step by step.                                                                                   |
-| `do send report to Alex`                                           | Runs a skill with a blank. Name it `send report to {person}` and type `Hi {person}` in a step, and Openly fills in “Alex”. |
-| `show me weekly report`                                            | A dry run: labels each step’s button on screen and lists the steps, without clicking or typing anything.                   |
-| `list my skills` · `forget weekly report`                          | Manages saved skills.                                                                                                      |
-| `scroll down` · `open calculator` · `close it` · `press primary+t` | Built-in commands. Instant, no model needed.                                                                               |
-| `what does this error mean?`                                       | Sends a screenshot to your **local** vision model.                                                                         |
+| You say or type                                                    | Openly                                                                                                                      |
+| ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| `watch me` (or `watch me do weekly report`)                        | Starts watching. Each click gets a numbered marker.                                                                         |
+| `done`                                                             | Opens a review window: delete or reorder steps, add typing, keys or waits, name the skill.                                  |
+| `do weekly report` (or just `weekly report`)                       | Asks once, then replays it step by step.                                                                                    |
+| `do send report to Alex`                                           | Runs a skill with a blank. Name it `send report to {person}` and type `Hi {person}` in a step, and Openly fills in “Alex”.  |
+| `show me weekly report`                                            | A dry run: labels each step’s button on screen and lists the steps, without clicking or typing anything.                    |
+| `list my skills` · `forget weekly report`                          | Manages saved skills.                                                                                                       |
+| `scroll down` · `open calculator` · `close it` · `press primary+t` | Built-in commands. Instant, no model needed.                                                                                |
+| `what does this error mean?`                                       | Sends a screenshot to your **local** vision model.                                                                          |
+| `open the chat with Alex and type hello`                           | The local model plans the steps. It picks buttons from a numbered list Openly reads from macOS, instead of guessing pixels. |
 
 **Blanks.** Put a word in braces in a skill's name, like `send report to {person}`, and use the same `{person}` in a typing step. Say “do send report to Alex” and it types “Alex” there. Up to five blanks per skill, and capitals are kept as you say them.
 
@@ -78,7 +79,13 @@ For voice, put a whisper.cpp model in `~/.cache/whisper` (for example [`ggml-bas
 npm run whisper
 ```
 
-It listens only on this computer and is tuned for short commands: about 0.7 s per command with `large-v3-turbo` on an M4, instead of ~5 s with default settings.
+It listens only on this computer: about 1.3 s per command with `large-v3-turbo` on an M4. Set `OPENLY_WHISPER_FAST=1` for about 0.7 s, at some cost in accuracy.
+
+Check that everything is in place:
+
+```sh
+npm run doctor
+```
 
 Then launch Openly:
 

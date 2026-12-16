@@ -41,6 +41,8 @@ Spoken English can include “Hey Openly”, “Can you”, “Could you” and 
 | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `scroll down` · `scroll up 400`                      | Scroll under the pointer. The default amount is 600. Accepts integers up to 3000. Actual distance depends on the system.                          |
 | `scroll down a bit` · `scroll up a little`           | A smaller scroll of 200.                                                                                                                          |
+| `scroll down a lot`                                  | A larger scroll of 1800.                                                                                                                          |
+| `again` · `keep going` · `once more`                 | Repeat the last local scroll, same size and direction, within 15 seconds.                                                                         |
 | `a little more` · `a bit more`                       | Scroll another 200 in the same direction within 15 seconds of a successful local scroll. An intervening command or **Stop** clears the direction. |
 | `scroll to the top` · `scroll to the bottom`         | Jump to the beginning or end in the focused app.                                                                                                  |
 | `page up` · `page down` · `press the left arrow key` | Send a page or arrow key. All four arrows work.                                                                                                   |
@@ -48,6 +50,8 @@ Spoken English can include “Hey Openly”, “Can you”, “Could you” and 
 | `switch apps`                                        | Send Command+Tab on Mac or Alt+Tab on Windows and Linux.                                                                                          |
 
 ## Work in a browser
+
+`reload` · `refresh the page` reloads the page (Command+R or Ctrl+R).
 
 | Type                                                         | What happens                                                                      |
 | ------------------------------------------------------------ | --------------------------------------------------------------------------------- |
@@ -70,6 +74,10 @@ Focus a scratch document before testing. Commands use the active application's k
 | `bold the selection` · `italicize the selection` · `underline the selection` | Toggle formatting in a compatible editor.                                                                        |
 | `type Hello, world!`                                                         | Type the text after the first space. Start the command with `type` to preserve its content.                      |
 | `press primary+a`                                                            | Send Command+A on Mac or Ctrl+A on Windows and Linux. Other modifiers include `ctrl`, `alt`, `shift` and `meta`. |
+
+## Only respond to “Openly”
+
+If talk nearby keeps triggering commands, turn on **Only respond when I say “Openly” first** in **Settings → Permissions**. Then Openly acts only on speech that starts with its name: “Openly, scroll down”, “Hey Openly, open Safari”. Everything else it hears is ignored. Typed requests don’t need the name. This works with local voice (Whisper), not with Gemini Live or OpenAI Realtime, which stream audio straight to the model.
 
 ## Gamepads and pointer drift
 
