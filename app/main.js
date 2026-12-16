@@ -225,6 +225,8 @@ const guard = new Guard({
       : screen.dipToScreenRect(null, display.bounds);
   },
   showLabel: mark,
+  // Off by default: ordinary clicks run, risky ones still ask.
+  everyClick: () => config.reviewClicks === true,
   read: () => media("frame"),
   approve: (proposal) => approve(proposal, tr, locale),
   patchMatches,
@@ -281,6 +283,11 @@ ipcMain.handle("wakeWord", (_, enabled) => {
   fs.writeFileSync(configPath, JSON.stringify(next), { mode: 0o600 });
   config = next;
 });
+ipcMain.handle("reviewClicks", (_, enabled) => {
+  const next = { ...config, reviewClicks: enabled === true };
+  fs.writeFileSync(configPath, JSON.stringify(next), { mode: 0o600 });
+  config = next;
+});
 ipcMain.handle("automaticUpdates", (_, enabled) => {
   const next = { ...config, automaticUpdates: enabled === true };
   fs.writeFileSync(configPath, JSON.stringify(next), { mode: 0o600 });
@@ -293,6 +300,7 @@ function settings() {
     packaged: app.isPackaged,
     automaticUpdates: !!config.automaticUpdates,
     wakeWord: !!config.wakeWord,
+    reviewClicks: config.reviewClicks === true,
     provider: provider(),
     locale,
     fallbackProvider: availableKey(config) || "ollama",

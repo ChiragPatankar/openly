@@ -670,6 +670,7 @@ async function openSettings(saved, reconnect = false) {
   $("slow").checked = prefs.slow;
   $("autoListen").checked = prefs.autoListen;
   $("wakeWord").checked = !!prefs.wakeWord;
+  $("reviewClicks").checked = !!prefs.reviewClicks;
   tabs("Connection");
   resizeBar();
   await loadProvider(false, first || reconnect);
@@ -791,6 +792,19 @@ $("pointerMode").onchange = async () => {
     warning(message(e));
   } finally {
     select.disabled = false;
+  }
+};
+$("reviewClicks").onchange = async () => {
+  const toggle = $("reviewClicks");
+  toggle.disabled = true;
+  try {
+    await sky.invoke("reviewClicks", toggle.checked);
+    prefs.reviewClicks = toggle.checked;
+  } catch (e) {
+    toggle.checked = !!prefs.reviewClicks;
+    warning(message(e));
+  } finally {
+    toggle.disabled = false;
   }
 };
 $("wakeWord").onchange = async () => {

@@ -21,6 +21,7 @@ contextBridge.exposeInMainWorld("sky", {
         "checkUpdates",
         "automaticUpdates",
         "wakeWord",
+        "reviewClicks",
         "pointerMode",
         "account",
         "routerModels",

@@ -25,9 +25,16 @@ function centerButton(step, item) {
     Math.abs(step.y - item.y) <= 1
   );
 }
-function needsReview(step) {
-  // A control's name comes from the active app and cannot establish intent.
-  if (step.action.includes("click")) return true;
+// Clicks that send, delete, pay, sign in or out, or change access still ask
+// when "Ask before every click" is off.
+const risky =
+  /\b(?:send|delete|remove|erase|trash|discard|pay|buy|purchase|check ?out|order|subscribe|unsubscribe|transfer|withdraw|submit|post|publish|share|tweet|reply|forward|invite|accept|approve|allow|grant|confirm|sign (?:in|out|up)|log ?(?:in|out)|password|install|uninstall|format|reset|wipe|block|report|leave|call)\b|전송|보내기|삭제|결제|구매|로그아웃|发送|發送|删除|刪除|支付|购买|購買|退出/iu;
+const riskyClick = (item) => !!item && risky.test(item.name ?? "");
+function needsReview(step, item, { everyClick = true } = {}) {
+  if (step.action.includes("click"))
+    // A control's name comes from the active app and cannot establish intent,
+    // but a risky name is reason enough to ask.
+    return everyClick || riskyClick(item);
   if (step.action === "press") return !safeKey.test(step.text);
   return ["record", "copy_region", "type"].includes(step.action);
 }
@@ -57,6 +64,7 @@ class Guard {
     approve,
     patchMatches,
     showLabel,
+    everyClick = () => true,
     delay = wait,
   }) {
     Object.assign(this, {
@@ -66,6 +74,7 @@ class Guard {
       approve,
       patchMatches,
       showLabel,
+      everyClick,
       delay,
     });
     this.reset();
@@ -155,7 +164,7 @@ class Guard {
       if (this.attempt === this.retry)
         throw Error("Paused · That action had no visible effect.");
     }
-    const review = needsReview(step, item);
+    const review = needsReview(step, item, { everyClick: this.everyClick() });
     if (!click && !review) return {};
     await check();
     const frame = observation?.frame ?? (await this.read());
@@ -247,4 +256,4 @@ class Guard {
       : changed;
   }
 }
-module.exports = { Guard, needsReview, mutates };
+module.exports = { Guard, needsReview, riskyClick, mutates };

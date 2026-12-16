@@ -196,6 +196,36 @@ test("an approval applies once to the original target and cannot come from model
     assert(needsReview(step));
   assert(!needsReview({ action: "scroll", dy: 100 }));
 });
+test("with every-click review off, only risky clicks ask", async () => {
+  const ordinary = { everyClick: false };
+  for (const name of ["Search", "7", "Calculator", "Settings", "Next"])
+    assert.equal(
+      needsReview(click, { ...button, name }, ordinary),
+      false,
+      name,
+    );
+  for (const name of [
+    "Send",
+    "Buy now",
+    "Delete",
+    "Sign out",
+    "Allow",
+    "전송",
+    "发送",
+  ])
+    assert(needsReview(click, { ...button, name }, ordinary), name);
+  // Typing and key presses still ask either way.
+  assert(needsReview({ action: "type", text: "hi" }, null, ordinary));
+  assert(needsReview({ action: "press", text: "enter" }, null, ordinary));
+
+  const { guard, events } = setup({ allow: false });
+  guard.everyClick = () => false;
+  await guard.observe("before");
+  const { x, y } = (await guard.map())[0];
+  await guard.before({ action: "click", x, y }, noop);
+  assert(!events.includes("ask"));
+  assert(events.includes("press"));
+});
 test("if an approved target changes, or a native press fails, never retry with the pointer", async () => {
   for (const options of [
     { screen: ["changed"] },
