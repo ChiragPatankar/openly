@@ -84,6 +84,14 @@ test("only named, in-bounds controls are eligible and native identities stay pri
   ])
     assert.equal(cleanName(s), "");
   assert.equal(cleanName("  검색  "), "검색");
+  // WhatsApp's labels carry direction marks; overrides still reject.
+  assert.equal(cleanName("\u200EEdit"), "Edit");
+  assert.equal(
+    cleanName("Ads Gallery, \u200E13 unread messages"),
+    "Ads Gallery, 13 unread messages",
+  );
+  assert.equal(cleanName("\u2068Alex\u2069"), "Alex");
+  assert.equal(cleanName("\u202DtxT"), "");
 });
 test("sharing is explicit, and changing a custom destination revokes it", () => {
   const prefs = {

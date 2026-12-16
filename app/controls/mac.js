@@ -77,6 +77,8 @@ function createAdapter(lib) {
   const stringType = bind("unsigned long CFStringGetTypeID(void)")();
   const booleanType = bind("unsigned long CFBooleanGetTypeID(void)")();
   const valueType = bind("unsigned long AXValueGetTypeID(void)")();
+  const numberType = bind("unsigned long CFNumberGetTypeID(void)")();
+  const numberValue = bind("bool CFNumberGetValue(void *, int, _Out_ int *)");
   const utf8 = 0x08000100;
 
   function string(ref) {
@@ -86,8 +88,17 @@ function createAdapter(lib) {
     const text = buf.toString("utf8", 0, buf.indexOf(0));
     return text.length === length(ref) ? text : "";
   }
+  // Some apps (WhatsApp, other Catalyst apps) answer with 0 or 1 instead
+  // of a CFBoolean.
   function flag(ref) {
-    return ref != null && type(ref) === booleanType ? bool(ref) : null;
+    if (ref == null) return null;
+    const kind = type(ref);
+    if (kind === booleanType) return bool(ref);
+    if (kind !== numberType) return null;
+    const out = [0];
+    // kCFNumberIntType
+    if (!numberValue(ref, 9, out)) return null;
+    return out[0] === 1 ? true : out[0] === 0 ? false : null;
   }
   function pid(el) {
     const out = [0];

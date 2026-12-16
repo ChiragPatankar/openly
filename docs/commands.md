@@ -39,6 +39,18 @@ Spoken English can include “Hey Openly”, “Can you”, “Could you” and 
 
 Start a request with `open <app>` and Openly opens the app itself, waits until it's in front, then handles the rest: `open Safari and scroll down`, `open WhatsApp, then search for Alex`. Anything that isn't a quick command goes to your model with a picture of the opened app.
 
+### Message someone on WhatsApp
+
+Openly opens WhatsApp, searches for the name and opens the chat whose name matches, then types your message. **It never presses Return**: you check the chat and send.
+
+| Say or type                                                        | Result                                         |
+| ------------------------------------------------------------------ | ---------------------------------------------- |
+| `message Alex` · `open the chat with Alex`                         | Opens Alex's chat.                             |
+| `message Alex saying I'm on my way` · `text Alex: running late`    | Opens it and types the message, ready to send. |
+| `send Alex a message saying hi` · `open WhatsApp and message Alex` | Same.                                          |
+
+Only a chat named exactly that, or whose name starts with it ("Alex" → "Alex Smith"), is opened. If several match, Openly asks for the full name. If none do, it says so and opens nothing.
+
 ### Calculator
 
 Arithmetic in Calculator never needs a model. Openly presses Calculator's own buttons by name: clear, the numbers and operators, then equals.

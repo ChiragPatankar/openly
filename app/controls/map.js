@@ -9,16 +9,22 @@ const roles = new Set([
   "menuitem",
   "switch",
 ]);
-const cleanName = (name) =>
-  typeof name === "string" &&
-  name.length <= 96 &&
-  !/[\p{Cc}\p{Cf}]/u.test(name) &&
-  !/\b(?:sk-|gh[pousr]_|xox[baprs]-|bearer\b|otp\b)/iu.test(name) &&
-  !/(?:@|:\/\/|www\.|\b(?:password|passcode|secret|token|api[ _-]?key|verification code)\b|[\w-]{26}|(?:\d[ -]?){6})/iu.test(
-    name,
-  )
+// Apps such as WhatsApp wrap labels in direction marks, embeddings and
+// isolates. They don't reorder letters, so drop them. Overrides (U+202D,
+// U+202E) can make a label read as something else, so those still reject it.
+const directionMarks = /[\u061C\u200E\u200F\u202A-\u202C\u2066-\u2069]/gu;
+const cleanName = (raw) => {
+  const name = typeof raw === "string" ? raw.replace(directionMarks, "") : raw;
+  return typeof name === "string" &&
+    name.length <= 96 &&
+    !/[\p{Cc}\p{Cf}]/u.test(name) &&
+    !/\b(?:sk-|gh[pousr]_|xox[baprs]-|bearer\b|otp\b)/iu.test(name) &&
+    !/(?:@|:\/\/|www\.|\b(?:password|passcode|secret|token|api[ _-]?key|verification code)\b|[\w-]{26}|(?:\d[ -]?){6})/iu.test(
+      name,
+    )
     ? name.trim().replace(/\s+/gu, " ")
     : "";
+};
 
 function controlMap(snapshot, bounds) {
   const items = [];

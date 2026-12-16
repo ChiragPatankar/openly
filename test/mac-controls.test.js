@@ -53,6 +53,11 @@ function fixture(t) {
     CFStringGetTypeID: () => "string",
     AXValueGetTypeID: () => "value",
     CFBooleanGetValue: (flag) => flag.valueOf(),
+    CFNumberGetTypeID: () => "number",
+    CFNumberGetValue(n, kind, out) {
+      out[0] = n;
+      return kind === 9;
+    },
     CFStringCreateWithCString: (_, name) => retain(name),
     CFStringGetLength: (text) => text.length,
     CFStringGetCString: (text, buf) => buf.write(text) > 0,
@@ -273,4 +278,14 @@ test("macOS limits traversal and never presses non-buttons", (t) => {
   assert.equal(ax.matches(request), true);
   assert.equal(ax.press(request), false);
   assert.deepEqual(ax.performed, []);
+});
+
+test("macOS reads apps that answer flags with 0 or 1, as WhatsApp does", (t) => {
+  const ax = fixture(t);
+  ax.button.AXEnabled = 1;
+  ax.add({ AXTitle: "‎Chats", AXEnabled: 1, AXHidden: 0 });
+  ax.add({ AXTitle: "Disabled", AXEnabled: 0 });
+  ax.add({ AXTitle: "Hidden", AXEnabled: 1, AXHidden: 1 });
+  const names = ax.snapshot().controls.map((c) => c.name);
+  assert.deepEqual(names, ["Save", "Chats"]);
 });

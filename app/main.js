@@ -119,6 +119,7 @@ const {
   splitOpen,
   inCalculator,
 } = require("./calculator");
+const { messageRequest, pickChat } = require("./messaging");
 const { clickTarget, pickControl } = require("./quick");
 let locale = "en";
 const tr = (text, values) => translate(locale, text, values);
@@ -982,6 +983,52 @@ async function calculate(keys, token) {
   for (const key of keys) await press((c) => findKey(c, key), key);
   return shown(keys);
 }
+// "Message Alex saying hello": open WhatsApp, search for the name, open the
+// one chat whose name matches, type the message. Never presses Return.
+async function messageChat({ name, text }, token) {
+  const open = shortcuts.match("open WhatsApp", config.language);
+  if (open?.action !== "open") throw Error(tr("WhatsApp isn’t installed."));
+  const live = () => {
+    if (token !== epoch) throw Error("Cancelled");
+  };
+  await act([open], true);
+  shortcuts.completed(open);
+  live();
+  status(tr("Opening {app}…", { app: "WhatsApp" }));
+  if (!(await untilFront(open))) throw Error(tr("WhatsApp didn’t open."));
+  live();
+  status(tr("Looking for {name}…", { name }));
+  await act([{ action: "press", text: "primary+f" }], true);
+  await delay(350);
+  live();
+  await act([{ action: "type", text: name }], true);
+  let found = {};
+  for (let i = 0; i < 15 && !found.item && !found.many; i++) {
+    await delay(200);
+    live();
+    found = pickChat(await guard.map(), name);
+  }
+  const leave = () => act([{ action: "press", text: "escape" }], true);
+  if (found.many) {
+    await leave();
+    return tr("Several chats match {name}: {list}. Say the full name.", {
+      name,
+      list: found.many.slice(0, 4).join(", "),
+    });
+  }
+  if (!found.item) {
+    await leave();
+    return tr("No WhatsApp chat named {name}.", { name });
+  }
+  live();
+  const ok = await guard.access.run("press", found.item.target);
+  if (!ok) throw Error("Paused · Couldn’t open the chat. Nothing was typed.");
+  await delay(600);
+  live();
+  if (!text) return tr("Opened {name}", { name: found.name });
+  await act([{ action: "type", text }], true);
+  return tr("Typed in {name} · press Return to send", { name: found.name });
+}
 // Requests that start by opening an app ("open WhatsApp and …") open it
 // locally first. Calculator arithmetic never needs the model. Returns
 // { result } when handled, { text } for the part left for the model, or null.
@@ -990,11 +1037,16 @@ async function openFirst(text, token) {
     status(tr("Pressing {keys}", { keys: shown(keys) }));
     return { result: await calculate(keys, token) };
   };
+  const message = messageRequest(text);
+  if (message) return { result: await messageChat(message, token) };
   const inCalc = inCalculator(text);
   const pairs = inCalc ? [["open calculator", inCalc]] : splitOpen(text);
   for (const [first, rest] of pairs) {
     const step = shortcuts.match(first, config.language);
     if (step?.action !== "open") continue;
+    // "Open WhatsApp and message Alex": the recipe opens WhatsApp itself.
+    const chat = /whatsapp/i.test(step.text) && messageRequest(rest);
+    if (chat) return { result: await messageChat(chat, token) };
     await act([step], true);
     shortcuts.completed(step);
     if (token !== epoch) return { result: "" };
@@ -1266,7 +1318,10 @@ ipcMain.on("command", async (_, input) => {
   const step = shortcuts.match(input, config.language);
   // Opening an app and Calculator arithmetic work without a connection.
   const offline =
-    splitOpen(input).length || inCalculator(input) || calculation(input);
+    splitOpen(input).length ||
+    inCalculator(input) ||
+    calculation(input) ||
+    messageRequest(input);
   if (!step && !configured() && !pointTarget(input) && !offline) {
     ui("setup", input);
     return;
