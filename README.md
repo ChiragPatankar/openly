@@ -60,6 +60,10 @@ On by default. Turn it off in **Settings → Preferences** if you want a cloud m
 
 Run `npm run test:private` to watch the app try each route against outside hosts. Every attempt is refused, and Ollama on your computer still answers.
 
+## Download
+
+**[Openly 0.8.0 for Mac](https://github.com/ChiragPatankar/openly/releases/latest)** (Apple silicon, beta). It isn't notarized yet: after the first launch, open **System Settings → Privacy & Security** and click **Open Anyway**. For local AI and voice, install Ollama and whisper.cpp as shown below.
+
 ## Get started (macOS, from source)
 
 You'll need [Node.js](https://nodejs.org) 22.13+ and [Homebrew](https://brew.sh).
