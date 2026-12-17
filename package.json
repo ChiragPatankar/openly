@@ -1,7 +1,7 @@
 {
   "name": "openly",
   "productName": "Openly",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "private": true,
   "description": "Teach your computer a task once, then say its name. Local and private.",
   "author": "ChiragPatankar, based on Opensky by Saad Kamal and contributors",

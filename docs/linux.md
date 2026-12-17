@@ -19,7 +19,7 @@ For the tray icon, your desktop needs a status notifier host. To save an API key
 
 ## 2. Install Openly
 
-Download the Linux x64 AppImage or tar.gz archive and `SHA256SUMS` from [Openly 0.7.0](https://github.com/ChiragPatankar/openly/releases/tag/v0.7.0). From your downloads folder, verify the file you downloaded.
+Openly's [releases](https://github.com/ChiragPatankar/openly/releases) don't include Linux builds yet. Build them from a clone with `npm ci && npm run dist:linux`, which writes the AppImage and tar.gz to `dist/`. If you download them from a release later, verify the file you downloaded from your downloads folder:
 
 ```sh
 sha256sum --check --ignore-missing SHA256SUMS
@@ -32,8 +32,8 @@ Check that the exact filename you downloaded shows `OK`. Choose one installation
 Keep the AppImage in a writable directory. Run these commands from that directory.
 
 ```sh
-chmod +x Openly-0.7.0-linux-x64.AppImage
-./Openly-0.7.0-linux-x64.AppImage
+chmod +x Openly-0.8.0-linux-x64.AppImage
+./Openly-0.8.0-linux-x64.AppImage
 ```
 
 Choose **Check for Updates** in the tray or **Settings → Preferences**. You can opt into daily checks on GitHub. Openly asks before downloading and before restarting. For the Omarchy bindings below, use the full path to the AppImage in place of `openly`.
@@ -44,8 +44,8 @@ If your distribution can’t run AppImages, unpack the archive and link the exec
 
 ```sh
 mkdir -p ~/.local/opt ~/.local/bin
-tar -xzf Openly-0.7.0-linux-x64.tar.gz -C ~/.local/opt
-ln -s ~/.local/opt/Openly-0.7.0-linux-x64/openly ~/.local/bin/openly
+tar -xzf Openly-0.8.0-linux-x64.tar.gz -C ~/.local/opt
+ln -s ~/.local/opt/Openly-0.8.0-linux-x64/openly ~/.local/bin/openly
 ~/.local/bin/openly
 ```
 
@@ -55,10 +55,10 @@ Keep the executable and its resources together. Add `~/.local/bin` to your deskt
 
 Hyprland can intercept Ctrl + Space and Esc. Run `omarchy menu keybindings --print` to check for conflicts, then copy the [Openly shortcuts and window rules](../packaging/omarchy/openly.lua) into `~/.config/hypr/bindings.lua`. These rules use Omarchy’s Lua configuration and keep the bar floating.
 
-| Shortcut | Terminal command | What it does |
-| --- | --- | --- |
-| Super + Alt + O | `openly` | Open Openly or bring the bar back. |
-| Super + Alt + Esc | `openly --stop` | End the session and hide the bar. |
+| Shortcut          | Terminal command | What it does                       |
+| ----------------- | ---------------- | ---------------------------------- |
+| Super + Alt + O   | `openly`         | Open Openly or bring the bar back. |
+| Super + Alt + Esc | `openly --stop`  | End the session and hide the bar.  |
 
 If Openly is outside your `PATH`, use the absolute path in both bindings. Try the stop shortcut before asking a model to control your desktop.
 
@@ -66,12 +66,12 @@ If Openly is outside your `PATH`, use the absolute path in both bindings. Try th
 
 Close private windows and open a blank document. Try these commands in the Openly bar.
 
-| Type in the bar | What to check |
-| --- | --- |
-| `label Hello` | A temporary label appears on the desktop. |
-| `screenshot` | Paste the captured image into a local image editor. |
-| `type Hello` | The word “Hello” appears in the document when focus returns. |
-| `scroll down` | Point at a scrollable page and check that it moves. |
+| Type in the bar | What to check                                                |
+| --------------- | ------------------------------------------------------------ |
+| `label Hello`   | A temporary label appears on the desktop.                    |
+| `screenshot`    | Paste the captured image into a local image editor.          |
+| `type Hello`    | The word “Hello” appears in the document when focus returns. |
+| `scroll down`   | Point at a scrollable page and check that it moves.          |
 
 If you use display scaling, check that the pointer lands where you expect. **Stop if a click is off target.** On Linux, Openly can detect pointer movement during a task but can’t reliably detect when you start typing.
 
