@@ -9,6 +9,48 @@ const {
   WakeWord,
 } = require("./commands");
 
+const { setTimeout: sleep } = require("node:timers/promises");
+
+// Free tiers such as Groq's allow a few screenshots a minute. A 429 says how
+// long to wait (Retry-After, or Groq's x-ratelimit-reset-* such as "6.9s" or
+// "1m2.5s"), so wait that long and send the same request again. Waits longer
+// than maxWait are reported instead.
+const maxWait = 30000;
+function duration(value) {
+  const text = String(value ?? "").trim();
+  if (!text) return null;
+  if (/^\d+(?:\.\d+)?$/.test(text)) return Number(text) * 1000;
+  const parts =
+    /^(?:(\d+)h)?(?:(\d+)m(?!s))?(?:(\d+(?:\.\d+)?)s)?(?:(\d+(?:\.\d+)?)ms)?$/.exec(
+      text,
+    );
+  if (parts && parts.slice(1).some(Boolean)) {
+    const [h, m, sec, ms] = parts.slice(1).map((n) => Number(n || 0));
+    return ((h * 60 + m) * 60 + sec) * 1000 + ms;
+  }
+  const date = Date.parse(text);
+  return Number.isNaN(date) ? null : Math.max(0, date - Date.now());
+}
+const droppedCodes = new Set([
+  "ECONNRESET",
+  "EPIPE",
+  "UND_ERR_SOCKET",
+  "UND_ERR_CLOSED",
+]);
+const dropped = (e) =>
+  e?.name === "TypeError" && droppedCodes.has(e.cause?.code);
+function retryDelay(res) {
+  const header = (name) => res.headers?.get?.(name);
+  const wait = [
+    "retry-after",
+    "x-ratelimit-reset-tokens",
+    "x-ratelimit-reset-requests",
+  ]
+    .map((name) => duration(header(name)))
+    .find((ms) => ms != null);
+  return wait ?? 5000;
+}
+
 class ChatCompletions {
   constructor(key, callbacks, request = fetch) {
     Object.assign(this, callbacks);
@@ -104,32 +146,60 @@ class ChatCompletions {
           turn.signal,
           AbortSignal.timeout(90000),
         ]);
-        const res = await this.request(endpoint, {
-          method: "POST",
-          redirect: "error",
-          signal: requestSignal,
-          headers: {
-            ...(this.key ? { Authorization: "Bearer " + this.key } : {}),
-            "Content-Type": "application/json",
-            ...this.constructor.headers,
-          },
-          body: JSON.stringify({
-            model: this.model,
-            ...(this.constructor.stream ? { stream: true } : {}),
-            messages,
-            tools: [
-              {
-                type: "function",
-                function: {
-                  name: tool.name,
-                  description: tool.description,
-                  parameters: tool.parameters,
+        const send = () =>
+          this.request(endpoint, {
+            method: "POST",
+            redirect: "error",
+            signal: requestSignal,
+            headers: {
+              ...(this.key ? { Authorization: "Bearer " + this.key } : {}),
+              "Content-Type": "application/json",
+              ...this.constructor.headers,
+            },
+            body: JSON.stringify({
+              model: this.model,
+              ...(this.constructor.stream ? { stream: true } : {}),
+              messages,
+              tools: [
+                {
+                  type: "function",
+                  function: {
+                    name: tool.name,
+                    description: tool.description,
+                    parameters: tool.parameters,
+                  },
                 },
-              },
-            ],
-            ...this.options?.(),
-          }),
-        });
+              ],
+              ...this.options?.(),
+            }),
+          });
+        let res;
+        for (let attempt = 0; ; attempt++) {
+          try {
+            res = await send();
+          } catch (e) {
+            // A dropped keep-alive connection fails at once; try it once more.
+            // Anything else, such as a refused redirect, fails straight away.
+            if (turn.signal.aborted || attempt || !dropped(e)) throw e;
+            continue;
+          }
+          if (res.status !== 429 || attempt >= 3) break;
+          const wait = retryDelay(res);
+          if (wait > maxWait) break;
+          await res.body?.cancel().catch(() => {});
+          this.status(
+            label +
+              " rate limit · trying again in " +
+              Math.ceil(wait / 1000) +
+              " s…",
+          );
+          try {
+            await sleep(wait + 250, null, { signal: turn.signal });
+          } catch {
+            return;
+          }
+          this.status("Thinking…");
+        }
         if (!res.ok)
           throw Error(
             {
@@ -208,3 +278,4 @@ class ChatCompletions {
   }
 }
 module.exports = ChatCompletions;
+ChatCompletions.retryDelay = retryDelay;
