@@ -110,6 +110,8 @@ app
       "data:text/html;charset=utf-8," + encodeURIComponent(page),
     );
     play.show();
+    // Bring the test app forward, or macOS spends the first click on that.
+    app.focus({ steal: true });
     play.focus();
     await wait(800);
     const js = (code) => play.webContents.executeJavaScript(code);
