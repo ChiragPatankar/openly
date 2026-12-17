@@ -206,7 +206,16 @@ test("an approval applies once to the original target and cannot come from model
 });
 test("with every-click review off, only risky clicks ask", async () => {
   const ordinary = { everyClick: false };
-  for (const name of ["Search", "7", "Calculator", "Settings", "Next"])
+  for (const name of [
+    "Search",
+    "7",
+    "Calculator",
+    "Settings",
+    "Next",
+    "Battery",
+    "AppleCare & Warranty",
+    "Display",
+  ])
     assert.equal(
       needsReview(click, { ...button, name }, ordinary),
       false,
@@ -220,6 +229,17 @@ test("with every-click review off, only risky clicks ask", async () => {
     "Allow",
     "전송",
     "发送",
+    // Purchase and upgrade offers, such as System Settings' AppleCare sheet.
+    "Get Coverage",
+    "Upgrade to Pro",
+    "Start Free Trial",
+    "Add to Cart",
+    "Continue to payment",
+    "Start subscription",
+    "Renew",
+    "I Agree",
+    "升级",
+    "구독",
   ])
     assert(needsReview(click, { ...button, name }, ordinary), name);
   // Typing and key presses still ask either way.

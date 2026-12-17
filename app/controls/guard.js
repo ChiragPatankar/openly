@@ -25,10 +25,10 @@ function centerButton(step, item) {
     Math.abs(step.y - item.y) <= 1
   );
 }
-// Clicks that send, delete, pay, sign in or out, or change access still ask
+// Clicks that send, delete, pay or buy, sign in or out, or change access ask
 // when "Ask before every click" is off.
 const risky =
-  /\b(?:send|delete|remove|erase|trash|discard|pay|buy|purchase|check ?out|order|subscribe|unsubscribe|transfer|withdraw|submit|post|publish|share|tweet|reply|forward|invite|accept|approve|allow|grant|confirm|sign (?:in|out|up)|log ?(?:in|out)|password|install|uninstall|format|reset|wipe|block|report|leave|call)\b|전송|보내기|삭제|결제|구매|로그아웃|发送|發送|删除|刪除|支付|购买|購買|退出/iu;
+  /\b(?:send|delete|remove|erase|trash|discard|pay(?:ment)?|buy|purchase|check ?out|order|(?:un)?subscri(?:be|ption)|upgrade|renew|coverage|(?:free |start (?:a |your )?(?:free )?)trial|add to (?:cart|bag|basket)|donate|reserve|redeem|enroll|agree|transfer|withdraw|submit|post|publish|share|tweet|reply|forward|invite|accept|approve|allow|grant|confirm|sign (?:in|out|up)|log ?(?:in|out)|password|install|uninstall|format|reset|wipe|block|report|leave|call)\b|전송|보내기|삭제|결제|구매|로그아웃|发送|發送|删除|刪除|支付|购买|購買|退出|升级|升級|订阅|訂閱|구독|업그레이드/iu;
 const riskyClick = (item) => !!item && risky.test(item.name ?? "");
 function needsReview(step, item, { everyClick = true } = {}) {
   if (step.action.includes("click"))
